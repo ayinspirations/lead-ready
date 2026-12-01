@@ -114,7 +114,7 @@ export default function Welcome() {
         <div className="glass overflow-hidden rounded-[var(--radius-xl)]">
           <div className="relative h-[240px] sm:h-[300px]">
             <Image src={e.photo} alt="" fill priority sizes="(min-width: 1024px) 520px, 100vw" className="object-cover object-[50%_30%]" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#131113] via-[#131113]/40 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#151311] via-[#151311]/40 to-transparent" />
             <div className="absolute left-4 top-4 flex gap-2">
               <Pill overlay>Nr. {String(c.nr).padStart(2, "0")}</Pill>
               <Pill overlay>Beispiel</Pill>

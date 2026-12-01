@@ -64,7 +64,7 @@ function Fall() {
 
       <div className="glass relative isolate mb-5 overflow-hidden rounded-[var(--radius-xl)]">
         <div className="absolute inset-y-0 right-0 -z-10 w-full sm:w-[58%]"><Image src={e.photo} alt="" fill priority sizes="(min-width: 640px) 60vw, 100vw" className="object-cover object-[50%_20%]" /></div>
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#161416] via-[#161416]/80 to-[#161416]/20 sm:bg-gradient-to-r sm:from-[#161416] sm:via-[#161416]/90 sm:to-transparent" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#171513] via-[#171513]/80 to-[#171513]/20 sm:bg-gradient-to-r sm:from-[#171513] sm:via-[#171513]/90 sm:to-transparent" />
         <div className="flex min-h-[280px] flex-col justify-end p-5 sm:min-h-[300px] sm:max-w-[62%] sm:p-8">
           <div className="mb-4 flex flex-wrap gap-2">
             <Pill overlay>{nr(c.nr)}</Pill>

@@ -56,9 +56,9 @@ export type CategoryId = (typeof CATEGORIES)[number]["id"];
 export const LEARNING_STATES = {
   neu: { label: "Noch nicht trainiert", tone: "muted" },
   begonnen: { label: "Begonnen", tone: "sky" },
-  bedarf: { label: "Entwicklungsbedarf", tone: "rose" },
-  wiederholen: { label: "Wiederholung empfohlen", tone: "butter" },
-  gut: { label: "Gut beherrscht", tone: "mint" },
+  bedarf: { label: "Entwicklungsbedarf", tone: "bad" },
+  wiederholen: { label: "Wiederholung empfohlen", tone: "mid" },
+  gut: { label: "Gut beherrscht", tone: "good" },
   gefestigt: { label: "Nachhaltig gefestigt", tone: "lavender" },
 } as const;
 export type LearningState = keyof typeof LEARNING_STATES;

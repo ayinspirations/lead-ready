@@ -13,7 +13,7 @@ import { castById, firstName, personaById } from "@/lib/people";
 import { caseState, recommendations } from "@/lib/progress";
 import type { Moment } from "@/lib/types";
 
-const Q = { stark: { label: "wirksam", tone: "mint" }, ok: { label: "teilweise wirksam", tone: "butter" }, schwach: { label: "wenig wirksam", tone: "rose" } } as const;
+const Q = { stark: { label: "wirksam", tone: "good" }, ok: { label: "teilweise wirksam", tone: "mid" }, schwach: { label: "wenig wirksam", tone: "bad" } } as const;
 
 export default function Debrief() {
   const { id } = useParams<{ id: string }>();
@@ -153,7 +153,7 @@ export default function Debrief() {
           <ul className="space-y-3">
             {a.strengths.map((s, i) => (
               <li key={i} className="flex gap-3 text-[15px] leading-relaxed">
-                <Check size={18} className="mt-0.5 shrink-0 text-mint" />
+                <Check size={18} className="mt-0.5 shrink-0 text-good" />
                 {s}
               </li>
             ))}
@@ -164,7 +164,7 @@ export default function Debrief() {
           <ul className="space-y-3">
             {a.improvements.map((s, i) => (
               <li key={i} className="flex gap-3 text-[15px] leading-relaxed">
-                <TriangleAlert size={18} className="mt-0.5 shrink-0 text-butter" />
+                <TriangleAlert size={18} className="mt-0.5 shrink-0 text-mid" />
                 {s}
               </li>
             ))}
@@ -252,7 +252,7 @@ function StepCoverage({ track }: { track: { step: number }[] }) {
 }
 
 function CompetenceRow({ label, score, reason, focus }: { label: string; score: number; reason: string; focus: boolean }) {
-  const color = score >= 7 ? "var(--mint)" : score >= 5 ? "var(--butter)" : "var(--rose)";
+  const color = score >= 7 ? "var(--good)" : score >= 5 ? "var(--mid)" : "var(--bad)";
   return (
     <li>
       <div className="flex items-baseline justify-between gap-3">
@@ -290,19 +290,19 @@ function MomentCard({ m, employee, active }: { m: Moment; employee: string; acti
       </Pill>
       {m.positive && (
         <p className="text-[14px] leading-relaxed">
-          <span className="font-medium text-mint">Gut: </span>
+          <span className="font-medium text-good">Gut: </span>
           {m.positive}
         </p>
       )}
       {m.improve && (
         <p className="mt-1.5 text-[14px] leading-relaxed">
-          <span className="font-medium text-butter">Fehlte: </span>
+          <span className="font-medium text-mid">Fehlte: </span>
           {m.improve}
         </p>
       )}
       {m.better && (
-        <div className="mt-3 rounded-[var(--radius-sm)] border border-mint/25 bg-mint/[0.07] p-3">
-          <div className="mb-1 text-[12px] font-medium text-mint">Mögliche stärkere Antwort</div>
+        <div className="mt-3 rounded-[var(--radius-sm)] border border-good/25 bg-good/[0.07] p-3">
+          <div className="mb-1 text-[12px] font-medium text-good">Mögliche stärkere Antwort</div>
           <p className="text-[14px] leading-relaxed">„{m.better.replace(/^[„"]|[“"]$/g, "")}“</p>
         </div>
       )}

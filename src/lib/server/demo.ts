@@ -11,6 +11,14 @@ const RX: Record<StepId, RegExp> = {
   5: /(vereinbar|bis (zum|nächste|montag|freitag|ende)|nächste[rn]? schritt|termin|treffen uns|follow|wer macht|konkret)/i,
 };
 
+const BETTER: Record<number, { better: string; learning: string }> = {
+  1: { better: "Mir ist in den letzten Wochen aufgefallen, dass sich etwas verändert hat. Ich möchte verstehen, wie du die Situation erlebst.", learning: "Beobachtung sachlich benennen und direkt eine offene Frage anschließen." },
+  2: { better: "Was genau steckt aus deiner Sicht dahinter? Erzähl mal, was in den letzten Wochen passiert ist.", learning: "Offen nachfragen, bevor du bewertest oder Lösungen anbietest." },
+  3: { better: "Ich kann nachvollziehen, dass dich das ärgert. Danke, dass du das so offen sagst.", learning: "Gefühle anerkennen, ohne dabei der Sache zuzustimmen." },
+  4: { better: "Mir ist wichtig, dass wir hier eine klare Linie haben. Konkret erwarte ich von dir, dass …", learning: "Erwartungen konkret und überprüfbar formulieren." },
+  5: { better: "Lass uns festhalten: Du kümmerst dich bis Freitag um …, ich kläre …, und wir sprechen am Montag noch einmal.", learning: "Mit Verantwortlichen, Termin und Nachverfolgung abschließen." },
+};
+
 export function classify(text: string): StepId | 0 {
   const order: StepId[] = [5, 4, 1, 3, 2];
   for (const s of order) if (RX[s].test(text)) return s;
@@ -75,8 +83,7 @@ export function demoAnalysis(c: Case, messages: Message[]): Analysis {
     quality: track[i].quality,
     positive: track[i].step ? "Die Aussage dient klar einem Gesprächsschritt." : undefined,
     improve: track[i].step ? undefined : "Die Aussage hatte keine erkennbare Funktion im Gesprächsverlauf.",
-    better: "Mir ist aufgefallen, dass … Wie siehst du das?",
-    learning: "Beobachtung und offene Frage verbinden.",
+    ...BETTER[track[i].step || 1],
   }));
   return {
     overall,

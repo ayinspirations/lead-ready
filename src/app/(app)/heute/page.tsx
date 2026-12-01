@@ -1,12 +1,14 @@
 "use client";
 import { ArrowRight, CalendarClock, PenLine, Play } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { AiStatusLine } from "@/components/ai-status";
+import { AiStatusLine, useAiStatus } from "@/components/ai-status";
+import { makeTraining } from "@/components/start-training";
 import { CaseRow, HeroCase, nr } from "@/components/case-cards";
 import { useData } from "@/components/data";
 import { Spur } from "@/components/spur";
-import { AvatarStack, ErrorNote, H2, Panel, Pill, ScoreValue, Skeleton } from "@/components/ui";
+import { AvatarStack, Button, ErrorNote, H2, Panel, Pill, ScoreValue, Skeleton } from "@/components/ui";
 import { CASES, caseById } from "@/lib/cases";
 import { competenceLabel, scoreBand } from "@/lib/model";
 import { caseState, completed, learningFields, recommendations, weekStats } from "@/lib/progress";
@@ -17,8 +19,11 @@ function greeting() {
 }
 
 export default function Heute() {
-  const { ready, profile, trainings, error } = useData();
+  const { ready, profile, trainings, error, putTraining } = useData();
   const [now] = useState(() => Date.now());
+  const [starting, setStarting] = useState(false);
+  const router = useRouter();
+  const ai = useAiStatus();
   if (!ready) return <HeuteSkeleton />;
 
   const recs = recommendations(trainings, profile, 3);
@@ -53,7 +58,35 @@ export default function Heute() {
       {error && <div className="mb-6"><ErrorNote>{error}</ErrorNote></div>}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.35fr_1fr] lg:gap-5 [&>*]:min-w-0">
-        {next && <HeroCase c={next.case} reason={next.reason} state={next.state} level={next.level} href={`/fall/${next.case.id}`} />}
+        {next && (
+          <HeroCase
+            c={next.case}
+            reason={next.reason}
+            state={next.state}
+            level={next.level}
+            action={
+              <>
+                <Button
+                  size="lg"
+                  className="h-12"
+                  loading={starting}
+                  disabled={!ai || (!ai.demo && !ai.available)}
+                  onClick={async () => {
+                    setStarting(true);
+                    const t = makeTraining(next.case, { mode: "training", persona: next.case.persona, level: next.level });
+                    await putTraining(t);
+                    router.push(`/gespraech/${t.id}`);
+                  }}
+                >
+                  Gespräch starten <ArrowRight size={18} />
+                </Button>
+                <Link href={`/fall/${next.case.id}`} className="inline-flex h-12 items-center rounded-full px-4 text-[15px] font-medium text-text hover:bg-white/[0.08]">
+                  Briefing ansehen
+                </Link>
+              </>
+            }
+          />
+        )}
 
         <div className="grid min-w-0 grid-cols-1 content-start gap-4 lg:gap-5">
           <div className="grid grid-cols-2 gap-3 sm:gap-4">
@@ -85,17 +118,6 @@ export default function Heute() {
             </Link>
           </div>
 
-          <Panel className="p-5">
-            <H2 action={<Link href={`/katalog?lernfeld=${fields[0]}`} className="text-sm text-text-2 hover:text-text">Gezielt trainieren</Link>}>Deine Lernfelder</H2>
-            <div className="flex flex-wrap gap-2">
-              {fields.map((f) => (
-                <Link key={f} href={`/katalog?lernfeld=${f}`} className="inline-flex h-9 items-center rounded-full border border-line-strong bg-white/[0.04] px-3.5 text-[14px] transition-colors hover:bg-white/[0.09]">
-                  {competenceLabel(f)}
-                </Link>
-              ))}
-            </div>
-            <p className="mt-3 text-[13px] text-text-3">{done.length < 2 ? "Aus deinen Angaben. Nach den ersten Gesprächen aus deinen Analysen." : "Aus deinen bisherigen Gesprächsanalysen."}</p>
-          </Panel>
 
           <Panel className="p-5">
             <H2 action={last ? <Link href={`/debrief/${last.id}`} className="text-sm text-text-2 hover:text-text">Debrief öffnen</Link> : null}>Letztes Gespräch</H2>
@@ -117,6 +139,18 @@ export default function Heute() {
             ) : (
               <p className="text-[14px] leading-relaxed text-text-2">Nach deinem ersten Gespräch erscheint hier deine Gesprächsspur: jede deiner Aussagen, eingeordnet in die fünf Gesprächsschritte.</p>
             )}
+          </Panel>
+
+          <Panel className="p-5">
+            <H2 action={<Link href={`/katalog?lernfeld=${fields[0]}`} className="text-sm text-text-2 hover:text-text">Gezielt trainieren</Link>}>Deine Lernfelder</H2>
+            <div className="flex flex-wrap gap-2">
+              {fields.map((f) => (
+                <Link key={f} href={`/katalog?lernfeld=${f}`} className="inline-flex h-9 items-center rounded-full border border-line-strong bg-white/[0.04] px-3.5 text-[14px] transition-colors hover:bg-white/[0.09]">
+                  {competenceLabel(f)}
+                </Link>
+              ))}
+            </div>
+            <p className="mt-3 text-[13px] text-text-3">{done.length < 2 ? "Aus deinen Angaben. Nach den ersten Gesprächen aus deinen Analysen." : "Aus deinen bisherigen Gesprächsanalysen."}</p>
           </Panel>
         </div>
       </div>

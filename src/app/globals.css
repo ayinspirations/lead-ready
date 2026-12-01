@@ -4,13 +4,13 @@
    lavender for the virtual employee, butter for the leader's own voice and next action,
    five pastel step colours for the five-step model. */
 :root {
-  --ground: #131113;
+  --ground: #151311;
   --ground-glow: rgba(156, 92, 46, 0.34);
   --ground-glow-2: rgba(120, 96, 200, 0.16);
-  --panel: rgba(36, 33, 37, 0.74);
-  --panel-solid: #1d1b1e;
-  --panel-2: #29262b;
-  --panel-3: #343037;
+  --panel: rgba(39, 35, 32, 0.74);
+  --panel-solid: #1f1c1a;
+  --panel-2: #2b2724;
+  --panel-3: #38332f;
   --line: rgba(255, 244, 230, 0.09);
   --line-strong: rgba(255, 244, 230, 0.16);
   --text: #f3efe9;
@@ -27,6 +27,11 @@
   --rose: #ffb4c2;
   --mint: #9fe6c3;
   --danger: #ff8f84;
+
+  /* quality / score ramp — separate from the step palette and the leader's butter */
+  --good: #5fdca0;
+  --mid: #f2a65a;
+  --bad: #ff7b72;
 
   --step-1: var(--sky);
   --step-2: var(--lavender);
@@ -62,6 +67,9 @@
   --color-rose: var(--rose);
   --color-mint: var(--mint);
   --color-danger: var(--danger);
+  --color-good: var(--good);
+  --color-mid: var(--mid);
+  --color-bad: var(--bad);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --radius-xl: var(--radius-xl);

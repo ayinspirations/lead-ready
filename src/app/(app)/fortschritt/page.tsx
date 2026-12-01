@@ -74,7 +74,7 @@ export default function Fortschritt() {
                     </span>
                     <span className="flex items-center gap-2">
                       {delta !== null && delta !== 0 && (
-                        <span className={cx("flex items-center text-[12px] num", delta > 0 ? "text-mint" : "text-rose")}>
+                        <span className={cx("flex items-center text-[12px] num", delta > 0 ? "text-good" : "text-bad")}>
                           {delta > 0 ? <ArrowUp size={12} /> : <ArrowDown size={12} />}
                           {Math.abs(delta).toLocaleString("de-DE")}
                         </span>
@@ -89,7 +89,7 @@ export default function Fortschritt() {
                     {p.value !== null && (
                       <span
                         className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500"
-                        style={{ width: `${p.value * 10}%`, background: p.value >= 7 ? "var(--mint)" : p.value >= 5 ? "var(--butter)" : "var(--rose)" }}
+                        style={{ width: `${p.value * 10}%`, background: p.value >= 7 ? "var(--good)" : p.value >= 5 ? "var(--mid)" : "var(--bad)" }}
                       />
                     )}
                     {p.previous !== null && <span className="absolute -top-0.5 h-3 w-0.5 rounded bg-text/60" style={{ left: `${p.previous * 10}%` }} title="vorher" />}
@@ -106,7 +106,7 @@ export default function Fortschritt() {
             <H2>Stärken und Lernfelder</H2>
             <div className="mb-2 text-[13px] font-medium text-text-3">Stärken</div>
             <div className="mb-5 flex flex-wrap gap-2">
-              {strong.length ? strong.map((s) => <Pill key={s} tone="mint">{competenceLabel(s)}</Pill>) : <span className="text-[14px] text-text-2">Zeigen sich ab Werten von 7.</span>}
+              {strong.length ? strong.map((s) => <Pill key={s} tone="good">{competenceLabel(s)}</Pill>) : <span className="text-[14px] text-text-2">Zeigen sich ab Werten von 7.</span>}
             </div>
             <div className="mb-2 text-[13px] font-medium text-text-3">Lernfelder</div>
             <div className="flex flex-wrap gap-2">
@@ -184,14 +184,22 @@ export default function Fortschritt() {
             <p className="text-[14px] text-text-2">Deine Gesamtbewertungen erscheinen hier im Zeitverlauf.</p>
           ) : (
             <>
-              <div className="flex h-[140px] items-end gap-1.5 border-b border-line pb-1" role="img" aria-label="Gesamtbewertungen der letzten Trainings">
+              <div className="flex h-[150px] items-end gap-1.5 border-b border-line pb-1" role="img" aria-label="Gesamtbewertungen der letzten Trainings">
                 {history.map((t) => (
-                  <Link key={t.id} href={`/debrief/${t.id}`} title={`${(t.overall ?? 0).toLocaleString("de-DE")} / 10`} className="group flex h-full max-w-[44px] flex-1 flex-col justify-end">
+                  <Link key={t.id} href={`/debrief/${t.id}`} className="group flex h-full max-w-[48px] flex-1 flex-col items-center justify-end gap-1">
+                    <span className="text-[11px] font-medium text-text-2 num">{(t.overall ?? 0).toLocaleString("de-DE", { maximumFractionDigits: 1 })}</span>
                     <span
-                      className="block min-h-1 rounded-t-[6px] transition-[filter] group-hover:brightness-110"
+                      className="block min-h-1 w-full rounded-t-[6px] transition-[filter] group-hover:brightness-110"
                       style={{ height: `${(t.overall ?? 0) * 10}%`, background: t.mode === "pruefung" ? "var(--butter)" : "var(--lavender)" }}
                     />
                   </Link>
+                ))}
+              </div>
+              <div className="mt-1 flex gap-1.5" aria-hidden>
+                {history.map((t) => (
+                  <span key={t.id} className="max-w-[48px] flex-1 text-center text-[10px] text-text-3 num">
+                    {new Date(t.completedAt ?? t.startedAt).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" })}
+                  </span>
                 ))}
               </div>
               <div className="mt-2 flex gap-4 text-[12px] text-text-3">

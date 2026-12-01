@@ -212,9 +212,6 @@ export default function Gespraech() {
           </div>
         ) : null}
         {learn && <FiveSteps defaultOpen />}
-        <div className="mt-auto">
-          <AiStatusLine compact />
-        </div>
       </aside>
 
       {/* conversation */}
@@ -232,6 +229,9 @@ export default function Gespraech() {
             <div className="truncate text-[12px] text-text-3">
               <span className="lg:hidden">{MODES[t.mode].label} · </span>
               <span className="num">{leaderTurns}</span> {leaderTurns === 1 ? "Aussage" : "Aussagen"} von dir
+            </div>
+            <div className="mt-0.5 [&_p]:text-[12px]">
+              <AiStatusLine compact />
             </div>
           </div>
           {mmss && (
@@ -303,7 +303,7 @@ export default function Gespraech() {
               {coach.example && (
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <p className="flex-1 text-[14px] italic">„{coach.example}“</p>
-                  <Button size="sm" variant="lavender" onClick={() => { setDraft(coach.example!); setCoach(null); inputRef.current?.focus(); }}>
+                  <Button size="sm" onClick={() => { setDraft(coach.example!); setCoach(null); inputRef.current?.focus(); }}>
                     Übernehmen
                   </Button>
                 </div>

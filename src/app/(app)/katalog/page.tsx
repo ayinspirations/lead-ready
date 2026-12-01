@@ -78,7 +78,7 @@ function Katalog() {
                 aria-pressed={on}
                 className={cx("rounded-[var(--radius-md)] border p-3 text-left transition-colors duration-150", on ? "border-butter/70 bg-butter/[0.08]" : "border-line bg-white/[0.03] hover:border-line-strong")}
               >
-                <span className="block text-[13px] font-medium leading-tight">{k.label}</span>
+                <span className="block text-[13px] font-medium leading-tight [hyphens:auto] [overflow-wrap:anywhere]" lang="de">{k.label}</span>
                 <span className="mt-2 flex h-1.5 gap-[2px]" aria-hidden>
                   {Array.from({ length: n.total }).map((_, i) => (
                     <span key={i} className="flex-1 rounded-full" style={{ background: i < n.trained ? "var(--butter)" : "var(--panel-3)" }} />
@@ -105,6 +105,19 @@ function Katalog() {
             {s === "alle" ? "Alle" : LEARNING_STATES[s].label}
           </button>
         ))}
+        <form
+          className="ml-auto flex items-center gap-2"
+          onSubmit={(ev) => {
+            ev.preventDefault();
+            const v = Number(new FormData(ev.currentTarget).get("nr"));
+            if (v >= 1 && v <= CASES.length) router.push(`/fall/${String(v).padStart(2, "0")}`);
+          }}
+        >
+          <label htmlFor="nr" className="text-[14px] text-text-2">
+            Zu Nr.
+          </label>
+          <input id="nr" name="nr" type="number" inputMode="numeric" min={1} max={CASES.length} placeholder="01–50" className="h-9 w-[88px] rounded-full border border-line-strong bg-white/[0.04] px-3 text-[14px] num placeholder:text-text-3 focus:border-butter/60 focus:outline-none" />
+        </form>
       </div>
 
       <section className={cx("mb-6 rounded-[var(--radius-lg)] border p-4", fields.length ? "border-lavender/40 bg-lavender/[0.07]" : "border-line bg-white/[0.02]")}>
