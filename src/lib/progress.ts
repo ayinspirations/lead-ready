@@ -148,7 +148,8 @@ export function weekStats(ts: Training[], now = new Date()) {
   start.setHours(0, 0, 0, 0);
   start.setDate(start.getDate() - day);
   const week = completed(ts).filter((t) => new Date(t.completedAt ?? t.startedAt) >= start);
-  const minutes = Math.round(week.reduce((a, t) => a + (t.durationSec ?? 0), 0) / 60);
+  const seconds = week.reduce((a, t) => a + (t.durationSec ?? 0), 0);
+  const minutes = Math.round(seconds / 60);
   // streak: consecutive days (ending today or yesterday) with a completed training
   const days = new Set(completed(ts).map((t) => new Date(t.completedAt ?? t.startedAt).toDateString()));
   let streak = 0;
@@ -158,7 +159,7 @@ export function weekStats(ts: Training[], now = new Date()) {
     streak++;
     d.setDate(d.getDate() - 1);
   }
-  return { sessions: week.length, minutes, streak };
+  return { sessions: week.length, minutes, seconds, streak };
 }
 
 export function bestScore(ts: Training[]) {

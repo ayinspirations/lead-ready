@@ -98,6 +98,7 @@ export default function Heute() {
                   <span className="text-[22px] font-medium opacity-60 sm:text-[26px]">/{CASES.length}</span>
                 </div>
                 <div className="mt-2 text-[14px] font-medium opacity-80">Fälle trainiert</div>
+                <div className="text-[12px] opacity-70 num">{new Set(done.map((t) => caseById(t.caseId)?.category).filter(Boolean)).size} von 6 Bereichen</div>
               </div>
             </Link>
             <Link href="/fortschritt" className="flex min-h-[140px] flex-col rounded-[var(--radius-xl)] bg-butter sm:min-h-[176px] p-4 text-butter-ink transition-[filter] hover:brightness-105 sm:p-5">
@@ -111,8 +112,8 @@ export default function Heute() {
                   {week.sessions}
                   <span className="text-[22px] font-medium opacity-60 sm:text-[26px]">/{profile.weeklyGoal}</span>
                 </div>
-                <div className="mt-2 text-[14px] font-medium opacity-80">Trainings diese Woche</div>
-                <div className="text-[12px] opacity-70 num">{week.minutes} Min. trainiert</div>
+                <div className="mt-2 truncate text-[14px] font-medium opacity-80">Trainings diese Woche</div>
+                <div className="text-[12px] opacity-70 num">{week.seconds === 0 ? "noch keine Zeit" : week.seconds < 60 ? "unter 1 Min. trainiert" : `${Math.round(week.seconds / 60)} Min. trainiert`}</div>
               </div>
             </Link>
           </div>
