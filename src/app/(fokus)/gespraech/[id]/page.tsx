@@ -231,7 +231,8 @@ export default function Gespraech() {
               <span className="num">{leaderTurns}</span> {leaderTurns === 1 ? "Aussage" : "Aussagen"} von dir
             </div>
             <div className="mt-0.5 [&_p]:text-[12px]">
-              <AiStatusLine compact />
+              <span className="lg:hidden"><AiStatusLine short /></span>
+              <span className="hidden lg:block"><AiStatusLine compact /></span>
             </div>
           </div>
           {mmss && (

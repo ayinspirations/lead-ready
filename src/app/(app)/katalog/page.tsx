@@ -78,7 +78,7 @@ function Katalog() {
                 aria-pressed={on}
                 className={cx("rounded-[var(--radius-md)] border p-3 text-left transition-colors duration-150", on ? "border-butter/70 bg-butter/[0.08]" : "border-line bg-white/[0.03] hover:border-line-strong")}
               >
-                <span className="block text-[13px] font-medium leading-tight [hyphens:auto] [overflow-wrap:anywhere]" lang="de">{k.label}</span>
+                <span className="block truncate text-[13px] font-medium leading-tight" title={k.label}>{k.short}</span>
                 <span className="mt-2 flex h-1.5 gap-[2px]" aria-hidden>
                   {Array.from({ length: n.total }).map((_, i) => (
                     <span key={i} className="flex-1 rounded-full" style={{ background: i < n.trained ? "var(--butter)" : "var(--panel-3)" }} />

@@ -68,7 +68,7 @@ export default function Heute() {
               <>
                 <Button
                   size="lg"
-                  className="h-12"
+                  className="h-12 px-5"
                   loading={starting}
                   disabled={!ai || (!ai.demo && !ai.available)}
                   onClick={async () => {
@@ -80,8 +80,8 @@ export default function Heute() {
                 >
                   Gespräch starten <ArrowRight size={18} />
                 </Button>
-                <Link href={`/fall/${next.case.id}`} className="inline-flex h-12 items-center rounded-full px-4 text-[15px] font-medium text-text hover:bg-white/[0.08]">
-                  Briefing ansehen
+                <Link href={`/fall/${next.case.id}`} className="inline-flex h-12 items-center whitespace-nowrap rounded-full px-3 text-[15px] font-medium text-text hover:bg-white/[0.08]">
+                  Briefing
                 </Link>
               </>
             }
@@ -90,7 +90,7 @@ export default function Heute() {
 
         <div className="grid min-w-0 grid-cols-1 content-start gap-4 lg:gap-5">
           <div className="grid grid-cols-2 gap-3 sm:gap-4">
-            <Link href="/katalog" className="flex min-h-[176px] flex-col rounded-[var(--radius-xl)] bg-lavender p-4 text-lavender-ink transition-[filter] hover:brightness-105 sm:p-5">
+            <Link href="/katalog" className="flex min-h-[140px] flex-col rounded-[var(--radius-xl)] bg-lavender sm:min-h-[176px] p-4 text-lavender-ink transition-[filter] hover:brightness-105 sm:p-5">
               <AvatarStack ids={CASES.slice(0, 3).map((c) => c.employee)} size={30} />
               <div className="mt-auto">
                 <div className="text-[44px] font-semibold leading-none tracking-[-0.04em] num sm:text-[52px]">
@@ -100,7 +100,7 @@ export default function Heute() {
                 <div className="mt-2 text-[14px] font-medium opacity-80">Fälle trainiert</div>
               </div>
             </Link>
-            <Link href="/fortschritt" className="flex min-h-[176px] flex-col rounded-[var(--radius-xl)] bg-butter p-4 text-butter-ink transition-[filter] hover:brightness-105 sm:p-5">
+            <Link href="/fortschritt" className="flex min-h-[140px] flex-col rounded-[var(--radius-xl)] bg-butter sm:min-h-[176px] p-4 text-butter-ink transition-[filter] hover:brightness-105 sm:p-5">
               <div className="flex gap-1" aria-label={`${week.sessions} von ${profile.weeklyGoal} Trainings diese Woche`}>
                 {Array.from({ length: Math.max(profile.weeklyGoal, week.sessions) }).map((_, i) => (
                   <span key={i} className="h-2 flex-1 rounded-full" style={{ background: i < week.sessions ? "var(--butter-ink)" : "rgba(58,42,0,0.18)" }} />
@@ -111,9 +111,8 @@ export default function Heute() {
                   {week.sessions}
                   <span className="text-[22px] font-medium opacity-60 sm:text-[26px]">/{profile.weeklyGoal}</span>
                 </div>
-                <div className="mt-2 text-[14px] font-medium opacity-80">
-                  Trainings diese Woche{week.minutes ? ` · ${week.minutes} Min.` : ""}
-                </div>
+                <div className="mt-2 text-[14px] font-medium opacity-80">Trainings diese Woche</div>
+                <div className="text-[12px] opacity-70 num">{week.minutes} Min. trainiert</div>
               </div>
             </Link>
           </div>

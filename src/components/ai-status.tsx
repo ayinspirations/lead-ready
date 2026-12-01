@@ -45,12 +45,13 @@ export function minutesLeft(s: Status | null) {
   return Math.round((new Date(s.changesAt).getTime() - Date.now()) / 60000);
 }
 
-export function AiStatusLine({ compact = false }: { compact?: boolean }) {
+export function AiStatusLine({ compact = false, short = false }: { compact?: boolean; short?: boolean }) {
   const s = useAiStatus();
   if (!s) return <div className="h-5" aria-hidden />;
   const color = s.demo ? "var(--lavender)" : s.available ? "var(--mint)" : "var(--butter)";
   let text: string;
-  if (s.demo) text = "Demo-Modus · Gespräche ohne echte KI";
+  if (short) text = s.demo ? "Demo-Modus" : s.available ? (s.changesAt ? `KI bis ${clock(s.changesAt)}` : "KI verfügbar") : `KI-Pause bis ${clock(s.changesAt)}`;
+  else if (s.demo) text = "Demo-Modus · Gespräche ohne echte KI";
   else if (s.available) text = s.changesAt ? `KI-Gespräche verfügbar bis ${clock(s.changesAt)}` : "KI-Gespräche verfügbar";
   else text = `KI-Pause bis ${clock(s.changesAt)}${compact ? "" : " · Katalog, Analysen und Fortschritt bleiben offen"}`;
   return (

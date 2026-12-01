@@ -44,12 +44,12 @@ export const MODES = {
 export type Mode = keyof typeof MODES;
 
 export const CATEGORIES = [
-  { id: "A", label: "Mitarbeiterführung", en: "People Leadership" },
-  { id: "B", label: "Konfliktmanagement", en: "Conflict Leadership" },
-  { id: "C", label: "Leistungsmanagement", en: "Performance Leadership" },
-  { id: "D", label: "Veränderungsmanagement", en: "Change Leadership" },
-  { id: "E", label: "Selbstverständnis", en: "Leadership Mindset" },
-  { id: "F", label: "Führung unter Druck", en: "Leadership under Pressure" },
+  { id: "A", label: "Mitarbeiterführung", short: "Mitarbeiter", en: "People Leadership" },
+  { id: "B", label: "Konfliktmanagement", short: "Konflikte", en: "Conflict Leadership" },
+  { id: "C", label: "Leistungsmanagement", short: "Leistung", en: "Performance Leadership" },
+  { id: "D", label: "Veränderungsmanagement", short: "Veränderung", en: "Change Leadership" },
+  { id: "E", label: "Selbstverständnis", short: "Mindset", en: "Leadership Mindset" },
+  { id: "F", label: "Führung unter Druck", short: "Unter Druck", en: "Leadership under Pressure" },
 ] as const;
 export type CategoryId = (typeof CATEGORIES)[number]["id"];
 

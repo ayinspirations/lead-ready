@@ -14,9 +14,9 @@ export function HeroCase({ c, reason, state, level, action }: { c: Case; reason:
   const e = castById(c.employee);
   const p = personaById(c.persona);
   return (
-    <article className="glass relative isolate flex min-h-[440px] flex-col overflow-hidden rounded-[var(--radius-xl)] sm:min-h-[480px]">
+    <article className="glass relative isolate flex min-h-[360px] flex-col overflow-hidden rounded-[var(--radius-xl)] sm:min-h-[480px]">
       <Image src={e.photo} alt="" fill priority sizes="(min-width: 1024px) 640px, 100vw" className="-z-10 object-cover object-[50%_22%]" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#161412] via-[#161412]/75 to-[#161412]/10" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ground via-ground/75 to-ground/10" />
       <div className="flex items-start justify-between gap-3 p-4 sm:p-5">
         <div className="flex flex-wrap gap-2">
           <Pill overlay>{nr(c.nr)}</Pill>
@@ -26,14 +26,14 @@ export function HeroCase({ c, reason, state, level, action }: { c: Case; reason:
           <StateChip state={state} />
         </span>
       </div>
-      <div className="mt-auto p-5 sm:p-7">
-        <h2 className="text-[30px] font-semibold leading-[1.08] tracking-[-0.025em] text-balance sm:text-[38px]">{c.title}</h2>
+      <div className="mt-auto p-4 sm:p-7">
+        <h2 className="text-[26px] font-semibold leading-[1.08] tracking-[-0.025em] text-balance sm:text-[38px]">{c.title}</h2>
         <p className="mt-3 max-w-[54ch] text-[15px] leading-relaxed text-text-2">
           {e.name}, {e.role} · {p.label}
         </p>
         <p className="mt-1 max-w-[54ch] text-[15px] leading-relaxed text-text">{reason}</p>
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          {action}
+        <div className="mt-4 flex flex-col items-start gap-3 sm:mt-5 sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="flex items-center gap-1">{action}</div>
           <LevelPill level={level} />
         </div>
       </div>
