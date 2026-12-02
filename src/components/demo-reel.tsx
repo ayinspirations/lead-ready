@@ -94,7 +94,7 @@ export function DemoReel({ className }: { className?: string }) {
   const on = (ms: number) => t >= ms;
 
   return (
-    <div ref={box} className={cx("glass relative overflow-hidden rounded-[var(--radius-xl)]", className)} aria-label="Beispiel: so läuft ein Training ab" role="group">
+    <div ref={box} className={cx("glass relative isolate overflow-hidden rounded-[var(--radius-xl)] [clip-path:inset(0_round_var(--radius-xl))]", className)} aria-label="Beispiel: so läuft ein Training ab" role="group">
       <div className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-lavender/[0.14] blur-3xl" aria-hidden />
       <div className="pointer-events-none absolute -bottom-28 -left-20 size-72 rounded-full bg-butter/[0.10] blur-3xl" aria-hidden />
 

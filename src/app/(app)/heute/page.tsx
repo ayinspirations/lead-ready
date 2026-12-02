@@ -196,7 +196,7 @@ function motivate(m: { done: number; sessions: number; goal: number; streak: num
 
 function NextCard({ c, reason, level, motivation }: { c: Case; reason: string; level: number; motivation: Motivation }) {
   return (
-    <section className="glass relative col-span-2 flex flex-col overflow-hidden rounded-[var(--radius-xl)] p-5 sm:p-6 lg:row-span-2">
+    <section className="glass relative isolate col-span-2 flex flex-col overflow-hidden rounded-[var(--radius-xl)] p-5 [clip-path:inset(0_round_var(--radius-xl))] sm:p-6 lg:row-span-2">
       <div className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-butter/[0.12] blur-3xl" aria-hidden />
       <h2 className="max-w-[22ch] text-[24px] font-semibold leading-[1.15] tracking-[-0.02em] text-balance sm:text-[28px]">{motivation.title}</h2>
       <p className="mt-2 max-w-[52ch] text-[15px] leading-relaxed text-text-2">{motivation.text}</p>
