@@ -3,7 +3,8 @@ import { castById } from "@/lib/people";
 import { deepseek, parseJson } from "@/lib/server/deepseek";
 import { classify } from "@/lib/server/demo";
 import { clip, guardAi } from "@/lib/server/guard";
-import { readCase, readMessages } from "@/lib/server/input";
+import { readCase, readMessages, readPrep } from "@/lib/server/input";
+import { briefingText } from "@/lib/cases";
 import { coachSystemPrompt, transcriptText } from "@/lib/server/prompts";
 
 type Coach = { step: number; hint: string; feedback?: string; example?: string };
@@ -16,6 +17,7 @@ export async function POST(req: Request) {
   if (!c) return NextResponse.json({ error: "Unbekannter Fall." }, { status: 400 });
   const messages = readMessages(body.messages);
   const draft = clip(body.draft, 2000);
+  const prep = readPrep(body.prep);
   if (demo) {
     const done = new Set(messages.filter((m) => m.role === "leader").map((m) => classify(m.text)));
     const step = [1, 2, 3, 4, 5].find((s) => !done.has(s as 1)) ?? 5;
@@ -36,7 +38,7 @@ export async function POST(req: Request) {
         { role: "system", content: coachSystemPrompt() },
         {
           role: "user",
-          content: `Fall: ${c.title}\nSituation: ${c.situation}\nZiel: ${c.goal}\n${c.decided ? `Entschieden: ${c.decided}\n` : ""}\nBisheriges Gespräch:\n${transcriptText(messages, name)}\n\n${draft ? `Entwurf der nächsten Aussage der Führungskraft: "${draft}"` : "Die Führungskraft bittet um einen Hinweis für die nächste Aussage."}`,
+          content: `Fall: ${c.title}\n${briefingText(c)}\n${prep ? `Vorbereitung der Führungskraft – Themen: ${prep.themes}\nZiel: ${prep.goal}\n` : ""}\nBisheriges Gespräch:\n${transcriptText(messages, name)}\n\n${draft ? `Entwurf der nächsten Aussage der Führungskraft: "${draft}"` : "Die Führungskraft bittet um einen Hinweis für die nächste Aussage."}`,
         },
       ],
       { json: true, temperature: 0.4, maxTokens: 400 },

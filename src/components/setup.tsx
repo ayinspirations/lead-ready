@@ -1,8 +1,10 @@
 "use client";
 // Conversation setup shared by the case briefing and free training.
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Lock } from "lucide-react";
 import { useState } from "react";
+import type { Case } from "@/lib/cases";
 import { LEVELS, STEPS, type Level } from "@/lib/model";
+import type { Preparation } from "@/lib/types";
 import { PERSONAS, castById, personaById } from "@/lib/people";
 import { clock, minutesLeft, useAiStatus } from "./ai-status";
 import { Button, Portrait, cx } from "./ui";
@@ -96,13 +98,13 @@ export function FiveSteps({ defaultOpen = false }: { defaultOpen?: boolean }) {
   );
 }
 
-export function StartButton({ onStart, busy, label = "Gespräch beginnen", minMinutes = 20 }: { onStart: () => void; busy?: boolean; label?: string; minMinutes?: number }) {
+export function StartButton({ onStart, busy, label = "Gespräch beginnen", minMinutes = 20, disabled }: { onStart: () => void; busy?: boolean; label?: string; minMinutes?: number; disabled?: boolean }) {
   const s = useAiStatus();
   const left = minutesLeft(s);
   const blocked = s && !s.demo && !s.available;
   return (
     <div>
-      <Button size="lg" className="w-full" onClick={onStart} loading={busy} disabled={!s || !!blocked}>
+      <Button size="lg" className="w-full" onClick={onStart} loading={busy} disabled={!s || !!blocked || disabled}>
         {label}
       </Button>
       {blocked ? (
@@ -112,6 +114,118 @@ export function StartButton({ onStart, busy, label = "Gespräch beginnen", minMi
       ) : s?.demo ? (
         <p className="mt-3 text-[13px] text-text-3">Demo-Modus: Der Mitarbeiter antwortet nach einfachen Regeln, die Analyse ist eine grobe Vorschau.</p>
       ) : null}
+    </div>
+  );
+}
+
+/** The case as a briefing document: occasion, background, topic fields with observations, fixed conditions. */
+export function CaseBriefing({ c, compact = false }: { c: Case; compact?: boolean }) {
+  const e = castById(c.employee);
+  const h = compact ? "mb-1.5 mt-5 text-[13px] font-medium text-text-3" : "mb-2 mt-7 text-[16px] font-semibold";
+  const p = compact ? "text-[14px] leading-relaxed text-text-2" : "max-w-[68ch] text-[16px] leading-relaxed";
+  return (
+    <div>
+      <h3 className={cx(h, "mt-0")}>Anlass</h3>
+      <p className={p}>{c.occasion}</p>
+      <h3 className={h}>Hintergrund zu {e.name}</h3>
+      <div className="space-y-3">
+        {c.background.map((para, i) => (
+          <p key={i} className={p}>
+            {para}
+          </p>
+        ))}
+      </div>
+      <h3 className={h}>Themenfelder für das Gespräch</h3>
+      <ol className={cx("space-y-5", compact && "space-y-3")}>
+        {c.topics.map((t, i) => (
+          <li key={i} className="flex gap-3">
+            <span className={cx("grid shrink-0 place-items-center rounded-full bg-white/[0.08] font-semibold num", compact ? "size-6 text-[12px]" : "mt-0.5 size-7 text-[13px]")}>{i + 1}</span>
+            <div className="min-w-0">
+              <div className={cx("font-medium", compact ? "text-[14px]" : "text-[16px]")}>{t.title}</div>
+              <p className={cx(p, "mt-1")}>{t.text}</p>
+              {t.facts && t.facts.length > 0 && (
+                <ul className={cx("mt-2 space-y-1.5", compact ? "text-[13px]" : "text-[15px]")}>
+                  {t.facts.map((f, k) => (
+                    <li key={k} className="flex gap-2.5 leading-relaxed text-text-2">
+                      <span className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-text-3" />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+      {c.decided && (
+        <div className={cx("flex gap-3 rounded-[var(--radius-md)] border border-butter/30 bg-butter/[0.07]", compact ? "mt-4 p-3 text-[14px]" : "mt-7 p-4")}>
+          <Lock size={18} className="mt-0.5 shrink-0 text-butter" />
+          <div>
+            <div className="text-[14px] font-medium text-butter">Bereits entschieden</div>
+            <p className={compact ? "" : "mt-0.5 text-[15px]"}>{c.decided}</p>
+          </div>
+        </div>
+      )}
+      {!compact && <p className="mt-7 text-[13px] text-text-3">Es gibt keine Musterlösung. Unterschiedliche Wege können gleich gut zum Ziel führen – führe das Gespräch so, wie du es in der Realität tun würdest.</p>}
+    </div>
+  );
+}
+
+export const prepReady = (p: Preparation) => p.themes.trim().length >= 10 && p.goal.trim().length >= 10;
+
+/** Required preparation: the themes the leader wants to raise and their goal for the meeting. */
+export function PrepFields({ value, onChange, autoFocus }: { value: Preparation; onChange: (p: Preparation) => void; autoFocus?: boolean }) {
+  const area = "w-full resize-y rounded-[var(--radius-md)] border border-line-strong bg-white/[0.04] p-4 text-[15px] leading-relaxed placeholder:text-text-3 focus:border-butter/60 focus:outline-none";
+  return (
+    <div className="space-y-5">
+      <div>
+        <label htmlFor="prep-themes" className="mb-1 block font-medium">
+          Welche Themen willst du ansprechen?
+        </label>
+        <p className="mb-2 text-[13px] text-text-3">Eine Zeile pro Thema, gern mit den Beobachtungen, die du nennen willst.</p>
+        <textarea
+          id="prep-themes"
+          value={value.themes}
+          onChange={(e) => onChange({ ...value, themes: e.target.value })}
+          rows={5}
+          maxLength={2000}
+          autoFocus={autoFocus}
+          placeholder={"z. B.\nRückgang beim Engagement in den Teamrunden\nAbgelehnte Verbesserungsvorschläge"}
+          className={area}
+        />
+      </div>
+      <div>
+        <label htmlFor="prep-goal" className="mb-1 block font-medium">
+          Was ist dein Ziel für diesen Termin?
+        </label>
+        <p className="mb-2 text-[13px] text-text-3">Was soll am Ende des Gesprächs erreicht oder vereinbart sein?</p>
+        <textarea
+          id="prep-goal"
+          value={value.goal}
+          onChange={(e) => onChange({ ...value, goal: e.target.value })}
+          rows={3}
+          maxLength={1000}
+          placeholder="z. B. Ursachen verstehen und zwei konkrete nächste Schritte mit Termin vereinbaren"
+          className={area}
+        />
+      </div>
+      <p className="text-[13px] text-text-3">Deine Vorbereitung fließt in die Analyse ein: ob du deine Themen angesprochen und dein Ziel erreicht hast.</p>
+    </div>
+  );
+}
+
+/** Read-only view of the preparation during the conversation. */
+export function PrepView({ prep }: { prep: Preparation }) {
+  return (
+    <div className="space-y-3">
+      <div>
+        <div className="mb-1 text-[13px] font-medium text-text-3">Deine Themen</div>
+        <p className="whitespace-pre-wrap rounded-[var(--radius-md)] bg-butter/[0.07] p-3 text-[14px] leading-relaxed">{prep.themes}</p>
+      </div>
+      <div>
+        <div className="mb-1 text-[13px] font-medium text-text-3">Dein Ziel</div>
+        <p className="whitespace-pre-wrap rounded-[var(--radius-md)] bg-butter/[0.07] p-3 text-[14px] leading-relaxed">{prep.goal}</p>
+      </div>
     </div>
   );
 }

@@ -3,11 +3,24 @@ import { COMPETENCE_IDS } from "@/lib/model";
 import { deepseek, parseJson } from "@/lib/server/deepseek";
 import { demoAnalysis } from "@/lib/server/demo";
 import { guardAi } from "@/lib/server/guard";
-import { readCase, readMessages } from "@/lib/server/input";
+import { readCase, readMessages, readPrep } from "@/lib/server/input";
+import { clip } from "@/lib/server/guard";
 import { analysisSystemPrompt, analysisUserPrompt } from "@/lib/server/prompts";
-import type { Analysis } from "@/lib/types";
+import type { Analysis, Coverage, PreparationReview } from "@/lib/types";
 
 export const maxDuration = 60;
+
+const cov = (s: unknown): Coverage => (s === "ja" || s === "teilweise" || s === "nein" ? s : "teilweise");
+
+function normalizePrep(p: PreparationReview | null | undefined): PreparationReview | null {
+  if (!p || typeof p !== "object") return null;
+  return {
+    themes: (Array.isArray(p.themes) ? p.themes : []).slice(0, 8).map((t) => ({ theme: String(t?.theme ?? ""), status: cov(t?.status), note: String(t?.note ?? "") })),
+    goal: { status: cov(p.goal?.status), note: String(p.goal?.note ?? "") },
+    caseTopics: (Array.isArray(p.caseTopics) ? p.caseTopics : []).slice(0, 4).map((t) => ({ title: String(t?.title ?? ""), status: cov(t?.status), note: String(t?.note ?? "") })),
+    quality: String(p.quality ?? ""),
+  };
+}
 
 function normalize(a: Analysis, leaderTurns: number): Analysis {
   const byId = new Map((a.competences ?? []).map((c) => [c.id, c]));
@@ -32,6 +45,8 @@ function normalize(a: Analysis, leaderTurns: number): Analysis {
     track,
     learningFields: (a.learningFields ?? []).filter((x) => COMPETENCE_IDS.includes(x)).slice(0, 3),
     next: String(a.next ?? ""),
+    preparation: normalizePrep(a.preparation),
+    reflection: a.reflection ? String(a.reflection) : null,
   };
 }
 
@@ -45,14 +60,16 @@ export async function POST(req: Request) {
   const leaderTurns = messages.filter((m) => m.role === "leader").length;
   if (leaderTurns === 0) return NextResponse.json({ error: "Im Gespräch gibt es noch keine Aussage von dir." }, { status: 400 });
   const persona = typeof body.persona === "string" ? body.persona : c.persona;
-  if (demo) return NextResponse.json(demoAnalysis(c, messages));
+  const prep = readPrep(body.prep);
+  const reflection = clip(body.reflection, 1500);
+  if (demo) return NextResponse.json(demoAnalysis(c, messages, prep, reflection));
   try {
     const out = await deepseek(
       [
         { role: "system", content: analysisSystemPrompt() },
-        { role: "user", content: analysisUserPrompt(c, persona, messages) },
+        { role: "user", content: analysisUserPrompt(c, persona, messages, prep, reflection) },
       ],
-      { json: true, temperature: 0.2, maxTokens: 3500 },
+      { json: true, temperature: 0.2, maxTokens: 4500 },
     );
     return NextResponse.json(normalize(parseJson<Analysis>(out), leaderTurns));
   } catch (e) {

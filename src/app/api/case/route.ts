@@ -16,9 +16,12 @@ export async function POST(req: Request) {
     return NextResponse.json(
       readCase({
         customCase: {
-          id, title: "Eigene Situation", category: "A", employee: "jonas", persona: "kooperativ", level: 2,
+          id, title: "Eigene Situation", teaser: "Deine eigene Situation", category: "A", employee: "jonas", persona: "kooperativ", level: 2,
           focus: ["zuhoeren", "erwartung", "verbindlichkeit"],
-          situation: description.slice(0, 600), goal: "Die Situation klären und eine verbindliche Vereinbarung treffen.",
+          occasion: "Ein Gespräch, das du angesetzt hast.",
+          background: [description.slice(0, 900)],
+          topics: [{ title: "Deine Situation", text: "So, wie du sie beschrieben hast." }],
+          expected: "Die Situation klären und eine verbindliche Vereinbarung treffen.",
           hidden: "Es gibt einen Grund, den die Person noch nicht offen angesprochen hat.", opener: "Du wolltest mich sprechen?",
         },
       }),
@@ -31,7 +34,7 @@ export async function POST(req: Request) {
         { role: "system", content: freeCaseSystemPrompt(cast) },
         { role: "user", content: description },
       ],
-      { json: true, temperature: 0.5, maxTokens: 800 },
+      { json: true, temperature: 0.5, maxTokens: 1400 },
     );
     return NextResponse.json(readCase({ customCase: { ...parseJson(out), id } }));
   } catch (e) {

@@ -5,7 +5,8 @@ import { useState } from "react";
 import { post } from "@/components/api";
 import { categoryLabel } from "@/components/case-cards";
 import { useData } from "@/components/data";
-import { EmployeeCard, LevelPicker, Segmented, StartButton } from "@/components/setup";
+import { CaseBriefing, EmployeeCard, LevelPicker, PrepFields, Segmented, StartButton, prepReady } from "@/components/setup";
+import type { Preparation } from "@/lib/types";
 import { PageHeader } from "@/components/shell";
 import { makeTraining } from "@/components/start-training";
 import { Button, ErrorNote, H2, Panel, Pill } from "@/components/ui";
@@ -22,6 +23,7 @@ export default function Frei() {
   const [persona, setPersona] = useState("kooperativ");
   const [level, setLevel] = useState<Level>(2);
   const [mode, setMode] = useState<Mode>("training");
+  const [prep, setPrep] = useState<Preparation>({ themes: "", goal: "" });
 
   async function build() {
     setBusy(true);
@@ -37,7 +39,7 @@ export default function Frei() {
   async function start() {
     if (!c) return;
     setBusy(true);
-    const t = makeTraining(c, { mode, persona, level, custom: true });
+    const t = makeTraining(c, { mode, persona, level, prep, custom: true });
     await putTraining(t);
     router.push(`/gespraech/${t.id}`);
   }
@@ -82,7 +84,7 @@ export default function Frei() {
                 <Pill>{categoryLabel(c.category)}</Pill>
               </div>
               <h2 className="text-[22px] font-semibold leading-snug tracking-[-0.015em]">{c.title}</h2>
-              <p className="mt-3 text-[15px] leading-relaxed text-text-2">{c.situation}</p>
+              <div className="mt-4"><CaseBriefing c={c} compact /></div>
               {c.focus.length > 0 && (
                 <div className="mt-4 flex flex-wrap gap-2">
                   {c.focus.map((f) => (
@@ -96,7 +98,10 @@ export default function Frei() {
                 <EmployeeCard employee={c.employee} persona={persona} onPersona={setPersona} />
                 <Segmented label="Modus" value={mode} onChange={setMode} options={[{ id: "lernen" as Mode, label: "Lernmodus" }, { id: "training" as Mode, label: "Trainingsmodus" }]} />
                 <LevelPicker level={level} onChange={setLevel} />
-                <StartButton onStart={start} busy={busy} />
+                <div className="border-t border-line pt-6">
+                  <PrepFields value={prep} onChange={setPrep} />
+                </div>
+                <StartButton onStart={start} busy={busy} disabled={!prepReady(prep)} />
               </div>
             </>
           ) : (

@@ -11,7 +11,7 @@ import { caseById } from "@/lib/cases";
 import { COMPETENCES, MODES, STEPS, competenceLabel, scoreBand } from "@/lib/model";
 import { castById, firstName, personaById } from "@/lib/people";
 import { caseState, recommendations } from "@/lib/progress";
-import type { Moment } from "@/lib/types";
+import type { Coverage, Moment, Training } from "@/lib/types";
 
 const Q = { stark: { label: "wirksam", tone: "good" }, ok: { label: "teilweise wirksam", tone: "mid" }, schwach: { label: "wenig wirksam", tone: "bad" } } as const;
 
@@ -99,6 +99,8 @@ export default function Debrief() {
           <div className="mt-3 text-[14px] font-medium">{scoreBand(Math.round(a.overall))}</div>
         </div>
       </section>
+
+      <PrepReview t={t} />
 
       {/* signature: the recording */}
       <Panel className="mb-5">
@@ -308,5 +310,92 @@ function MomentCard({ m, employee, active }: { m: Moment; employee: string; acti
       )}
       {m.learning && <p className="mt-3 text-[13px] text-text-2">Lernfeld: {m.learning}</p>}
     </article>
+  );
+}
+
+const COV: Record<Coverage, { label: string; tone: string }> = {
+  ja: { label: "angesprochen", tone: "good" },
+  teilweise: { label: "teilweise", tone: "mid" },
+  nein: { label: "fehlte", tone: "bad" },
+};
+const GOAL: Record<Coverage, { label: string; tone: string }> = {
+  ja: { label: "Ziel erreicht", tone: "good" },
+  teilweise: { label: "Ziel teilweise erreicht", tone: "mid" },
+  nein: { label: "Ziel nicht erreicht", tone: "bad" },
+};
+
+function PrepReview({ t }: { t: Training }) {
+  const pr = t.analysis?.preparation;
+  if (!t.prep && !pr && !t.reflection) return null;
+  return (
+    <Panel className="mb-5">
+      <H2>Vorbereitung und Zielerreichung</H2>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 [&>*]:min-w-0">
+        <div>
+          <div className="mb-2 text-[13px] font-medium text-text-3">Dein Ziel für den Termin</div>
+          {t.prep?.goal ? <p className="whitespace-pre-wrap rounded-[var(--radius-md)] bg-butter/[0.07] p-3 text-[15px] leading-relaxed">{t.prep.goal}</p> : <p className="text-[14px] text-text-2">Kein Ziel notiert.</p>}
+          {pr?.goal && (
+            <div className="mt-3">
+              <Pill tone={GOAL[pr.goal.status].tone}>{GOAL[pr.goal.status].label}</Pill>
+              {pr.goal.note && <p className="mt-2 text-[14px] leading-relaxed text-text-2">{pr.goal.note}</p>}
+            </div>
+          )}
+          {pr?.quality && (
+            <>
+              <div className="mb-1 mt-5 text-[13px] font-medium text-text-3">Qualität deiner Vorbereitung</div>
+              <p className="text-[14px] leading-relaxed">{pr.quality}</p>
+            </>
+          )}
+        </div>
+        <div>
+          {pr && pr.themes.length > 0 && (
+            <>
+              <div className="mb-2 text-[13px] font-medium text-text-3">Deine geplanten Themen</div>
+              <ul className="space-y-2.5">
+                {pr.themes.map((x, i) => (
+                  <li key={i} className="text-[14px]">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="font-medium">{x.theme}</span>
+                      <Pill tone={COV[x.status].tone} className="h-6 shrink-0 text-[12px]">{COV[x.status].label}</Pill>
+                    </div>
+                    {x.note && <p className="mt-0.5 text-text-2">{x.note}</p>}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {pr && pr.caseTopics.length > 0 && (
+            <>
+              <div className="mb-2 mt-5 text-[13px] font-medium text-text-3">Themenfelder aus der Unterlage</div>
+              <ul className="space-y-2.5">
+                {pr.caseTopics.map((x, i) => (
+                  <li key={i} className="text-[14px]">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="font-medium">{x.title}</span>
+                      <Pill tone={COV[x.status].tone} className="h-6 shrink-0 text-[12px]">{COV[x.status].label}</Pill>
+                    </div>
+                    {x.note && <p className="mt-0.5 text-text-2">{x.note}</p>}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      </div>
+      {t.reflection && (
+        <div className="mt-6 grid grid-cols-1 gap-4 border-t border-line pt-5 md:grid-cols-2 [&>*]:min-w-0">
+          <div>
+            <div className="mb-1 text-[13px] font-medium text-text-3">Deine Selbsteinschätzung</div>
+            <p className="whitespace-pre-wrap text-[14px] leading-relaxed">{t.reflection}</p>
+          </div>
+          {t.analysis?.reflection && (
+            <div>
+              <div className="mb-1 text-[13px] font-medium text-text-3">Abgleich mit dem Gesprächsverlauf</div>
+              <p className="text-[14px] leading-relaxed">{t.analysis.reflection}</p>
+            </div>
+          )}
+        </div>
+      )}
+    </Panel>
   );
 }

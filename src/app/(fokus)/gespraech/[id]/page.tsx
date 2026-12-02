@@ -1,5 +1,5 @@
 "use client";
-import { ArrowLeft, ArrowUp, Lightbulb, Mic, MicOff, RotateCcw, Square, Timer, Volume2, VolumeX, Wand2 } from "lucide-react";
+import { ArrowLeft, ArrowUp, FileText, Lightbulb, Mic, MicOff, RotateCcw, Square, Timer, Volume2, VolumeX, Wand2 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -7,7 +7,7 @@ import { AiStatusLine, clock } from "@/components/ai-status";
 import { post, trainingPayload } from "@/components/api";
 import { nr } from "@/components/case-cards";
 import { useData } from "@/components/data";
-import { FiveSteps } from "@/components/setup";
+import { CaseBriefing, FiveSteps, PrepView } from "@/components/setup";
 import { speak, stopSpeaking, useDictation } from "@/components/speech";
 import { Button, ErrorNote, Pill, Portrait, Skeleton, cx } from "@/components/ui";
 import { caseById, type Case } from "@/lib/cases";
@@ -31,6 +31,8 @@ export default function Gespraech() {
   const [coach, setCoach] = useState<Coach | null>(null);
   const [coachBusy, setCoachBusy] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const [reflection, setReflection] = useState("");
+  const [showBrief, setShowBrief] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const endRef = useRef<HTMLDivElement>(null);
@@ -158,7 +160,7 @@ export default function Gespraech() {
     setConfirmEnd(false);
     setAnalyzing(true);
     setError(null);
-    const r = await post<Analysis>("/api/analyze", trainingPayload(t, c!));
+    const r = await post<Analysis>("/api/analyze", { ...trainingPayload(t, c!), reflection });
     if (!r.ok) {
       setAnalyzing(false);
       setError(r.status === 423 ? `Die KI-Zeit ist vorbei. Das Gespräch ist gespeichert; die Analyse kannst du ab ${clock(r.changesAt ?? null)} erstellen.` : r.error);
@@ -167,6 +169,7 @@ export default function Gespraech() {
     const done: Training = {
       ...t,
       status: "abgeschlossen",
+      reflection: reflection.trim() || null,
       analysis: r.data,
       overall: r.data.overall,
       completedAt: new Date().toISOString(),
@@ -203,8 +206,13 @@ export default function Gespraech() {
             <div className="text-text-3">{p.label}</div>
           </div>
         </div>
-        <div className="text-[14px] leading-relaxed text-text-2">{c.situation}</div>
-        {c.decided && <div className="rounded-[var(--radius-md)] border border-butter/30 bg-butter/[0.07] p-3 text-[14px]"><span className="font-medium text-butter">Entschieden:</span> {c.decided}</div>}
+        {t.prep ? <PrepView prep={t.prep} /> : null}
+        <details className="group">
+          <summary className="cursor-pointer list-none text-[13px] font-medium text-text-3 hover:text-text">Unterlage <span className="group-open:hidden">anzeigen</span><span className="hidden group-open:inline">ausblenden</span></summary>
+          <div className="mt-3">
+            <CaseBriefing c={c} compact />
+          </div>
+        </details>
         {t.notes ? (
           <div>
             <div className="mb-1.5 text-[13px] font-medium text-text-3">Deine Notizen</div>
@@ -252,6 +260,15 @@ export default function Gespraech() {
             className={cx("grid size-9 place-items-center rounded-full transition-colors", voice ? "bg-lavender text-lavender-ink" : "text-text-2 hover:bg-white/[0.06]")}
           >
             {voice ? <Volume2 size={18} /> : <VolumeX size={18} />}
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowBrief(true)}
+            aria-label="Unterlage und Vorbereitung"
+            title="Unterlage und Vorbereitung"
+            className="grid size-9 place-items-center rounded-full text-text-2 hover:bg-white/[0.06] lg:hidden"
+          >
+            <FileText size={18} />
           </button>
           <Button variant="secondary" size="sm" onClick={() => setConfirmEnd(true)}>
             Beenden
@@ -386,17 +403,52 @@ export default function Gespraech() {
         </footer>
       </section>
 
+      {showBrief && (
+        <div className="fixed inset-0 z-40 flex items-end bg-black/50 backdrop-blur-sm lg:hidden" role="dialog" aria-modal="true" aria-label="Unterlage und Vorbereitung" onClick={() => setShowBrief(false)}>
+          <div className="glass max-h-[85dvh] w-full overflow-y-auto rounded-t-[var(--radius-xl)] p-5 pb-[max(20px,env(safe-area-inset-bottom))]" onClick={(ev) => ev.stopPropagation()}>
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-[18px] font-semibold">Unterlage</h2>
+              <Button size="sm" variant="secondary" onClick={() => setShowBrief(false)}>
+                Schließen
+              </Button>
+            </div>
+            {t.prep ? (
+              <div className="mb-6">
+                <PrepView prep={t.prep} />
+              </div>
+            ) : null}
+            <CaseBriefing c={c} compact />
+          </div>
+        </div>
+      )}
+
       {confirmEnd && (
         <div className="fixed inset-0 z-40 grid place-items-end bg-black/50 p-3 backdrop-blur-sm sm:place-items-center" role="dialog" aria-modal="true" aria-labelledby="end-title" onClick={() => setConfirmEnd(false)}>
-          <div className="glass w-full max-w-[440px] rounded-[var(--radius-xl)] p-6" onClick={(ev) => ev.stopPropagation()}>
+          <div className="glass max-h-[90dvh] w-full max-w-[480px] overflow-y-auto rounded-[var(--radius-xl)] p-6" onClick={(ev) => ev.stopPropagation()}>
             <h2 id="end-title" className="text-[20px] font-semibold">Gespräch beenden?</h2>
             <p className="mt-2 text-[15px] leading-relaxed text-text-2">
               {leaderTurns === 0
                 ? "Du hast noch nichts gesagt. Das Gespräch wird verworfen."
                 : leaderTurns < 3
                   ? "Das Gespräch ist noch kurz. Die Analyse kann nur bewerten, was beobachtbar war."
-                  : "Danach erstellt LEAD deine Analyse mit Gesprächsspur, Kompetenzen und stärkeren Antworten."}
+                  : "Danach erstellt LEAD deine Analyse mit Zielerreichung, Gesprächsspur, Kompetenzen und stärkeren Antworten."}
             </p>
+            {leaderTurns > 0 && (
+              <div className="mt-5">
+                <label htmlFor="reflection" className="mb-1 block text-[15px] font-medium">
+                  Deine Selbsteinschätzung <span className="font-normal text-text-3">(optional)</span>
+                </label>
+                <p className="mb-2 text-[13px] text-text-3">Wie lief es aus deiner Sicht? Hast du dein Ziel erreicht? Was würdest du anders machen?</p>
+                <textarea
+                  id="reflection"
+                  value={reflection}
+                  onChange={(ev) => setReflection(ev.target.value)}
+                  rows={4}
+                  maxLength={1500}
+                  className="w-full resize-y rounded-[var(--radius-md)] border border-line-strong bg-white/[0.04] p-3 text-[15px] leading-relaxed placeholder:text-text-3 focus:border-butter/60 focus:outline-none"
+                />
+              </div>
+            )}
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Button variant="secondary" onClick={() => setConfirmEnd(false)} autoFocus>
                 Weiter sprechen

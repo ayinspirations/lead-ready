@@ -1,7 +1,7 @@
 // Demo mode without a DeepSeek key: simple rule-based stand-ins, clearly labelled as demo.
 import type { Case } from "../cases";
 import { COMPETENCE_IDS, type CompetenceId, type StepId } from "../model";
-import type { Analysis, Message, Quality, TrackPoint } from "../types";
+import type { Analysis, Coverage, Message, Preparation, Quality, TrackPoint } from "../types";
 
 const RX: Record<StepId, RegExp> = {
   1: /(aufgefallen|beobachtet|bemerkt|gesehen|wahrgenommen|zuletzt|in den letzten)/i,
@@ -46,7 +46,7 @@ export function demoEmployeeReply(c: Case, messages: Message[]): string {
   return options[leader.length % options.length];
 }
 
-export function demoAnalysis(c: Case, messages: Message[]): Analysis {
+export function demoAnalysis(c: Case, messages: Message[], prep: Preparation | null = null, reflection = ""): Analysis {
   const leader = messages.filter((m) => m.role === "leader");
   let openness = 3;
   const track: TrackPoint[] = leader.map((m, i) => {
@@ -100,6 +100,25 @@ export function demoAnalysis(c: Case, messages: Message[]): Analysis {
     track,
     learningFields: weakest,
     next: "Trainiere als Nächstes einen Fall, der deine schwächste Kompetenz fordert.",
+    preparation: demoPrep(c, leader.map((m) => m.text).join(" "), prep, has(5)),
+    reflection: reflection ? "Demo: Deine Selbsteinschätzung wurde erfasst. Mit echter KI erhältst du hier einen Abgleich mit dem beobachteten Verlauf." : null,
     demo: true,
+  };
+}
+
+function covered(words: string[], said: string): Coverage {
+  const hits = words.filter((w) => w.length > 4 && said.includes(w)).length;
+  return hits >= 2 ? "ja" : hits === 1 ? "teilweise" : "nein";
+}
+const keywords = (s: string) => s.toLowerCase().split(/[^a-zäöüß]+/).filter((w) => w.length > 4);
+
+function demoPrep(c: Case, saidRaw: string, prep: Preparation | null, agreed: boolean): Analysis["preparation"] {
+  const said = saidRaw.toLowerCase();
+  const themes = (prep?.themes ?? "").split(/\n|;|•|- /).map((t) => t.trim()).filter((t) => t.length > 2).slice(0, 6);
+  return {
+    themes: themes.map((t) => ({ theme: t, status: covered(keywords(t), said), note: "Demo: grob anhand gemeinsamer Wörter geprüft." })),
+    goal: { status: agreed ? "teilweise" : "nein", note: agreed ? "Demo: Es wurde etwas vereinbart; ob das dein Ziel trifft, prüft erst die echte KI." : "Demo: Es wurde keine Vereinbarung erkennbar." },
+    caseTopics: c.topics.map((t) => ({ title: t.title, status: covered(keywords(t.title + " " + t.text), said), note: "Demo: grob geprüft." })),
+    quality: prep ? "Demo: Vorbereitung erfasst." : "Es wurde keine Vorbereitung erfasst.",
   };
 }

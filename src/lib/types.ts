@@ -29,6 +29,17 @@ export type CompetenceScore = {
   reason: string;
 };
 
+export type Coverage = "ja" | "teilweise" | "nein";
+
+export type PreparationReview = {
+  themes: { theme: string; status: Coverage; note: string }[]; // the leader's own planned themes
+  goal: { status: Coverage; note: string }; // the leader's own goal for the meeting
+  caseTopics: { title: string; status: Coverage; note: string }[]; // topic fields of the case
+  quality: string; // how good was the preparation itself (themes complete? goal concrete and realistic?)
+};
+
+export type Preparation = { themes: string; goal: string };
+
 export type Analysis = {
   overall: number;
   summary: string;
@@ -40,6 +51,8 @@ export type Analysis = {
   track: TrackPoint[];
   learningFields: CompetenceId[];
   next: string;
+  preparation?: PreparationReview | null;
+  reflection?: string | null; // feedback on the leader's self-assessment
   demo?: boolean;
 };
 
@@ -60,7 +73,9 @@ export type Training = {
   completedAt?: string | null;
   durationSec?: number | null;
   seenAt?: string | null; // when the debrief was first opened
-  notes?: string; // preparation notes
+  notes?: string; // legacy preparation notes
+  prep?: Preparation | null; // themes + goal written before the conversation
+  reflection?: string | null; // self-assessment written after the conversation
   deadline?: string | null; // exam mode: conversation must end by
 };
 

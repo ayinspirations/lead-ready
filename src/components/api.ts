@@ -22,5 +22,6 @@ export function trainingPayload(t: Training, c: Case) {
     persona: t.persona,
     level: t.level,
     messages: t.messages,
+    prep: t.prep ?? null,
   };
 }

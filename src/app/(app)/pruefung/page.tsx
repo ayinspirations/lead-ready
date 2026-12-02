@@ -1,11 +1,12 @@
 "use client";
-import { Clock, Lock, ShieldCheck } from "lucide-react";
+import { Clock, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { categoryLabel, nr } from "@/components/case-cards";
 import { useData } from "@/components/data";
-import { EmployeeCard, Segmented, StartButton } from "@/components/setup";
+import { CaseBriefing, EmployeeCard, PrepFields, Segmented, StartButton } from "@/components/setup";
+import type { Preparation } from "@/lib/types";
 import { PageHeader } from "@/components/shell";
 import { makeTraining } from "@/components/start-training";
 import { Button, H2, Panel, Pill, ScoreValue, Skeleton } from "@/components/ui";
@@ -20,11 +21,11 @@ type Draw = { c: Case; persona: string; level: Level };
 export default function Pruefung() {
   const router = useRouter();
   const { ready, trainings, profile, putTraining } = useData();
-  const [prepMin, setPrepMin] = useState(3);
-  const [talkMin, setTalkMin] = useState(12);
+  const [prepMin, setPrepMin] = useState(10);
+  const [talkMin, setTalkMin] = useState(15);
   const [draw, setDraw] = useState<Draw | null>(null);
   const [prepLeft, setPrepLeft] = useState(0);
-  const [notes, setNotes] = useState("");
+  const [prep, setPrep] = useState<Preparation>({ themes: "", goal: "" });
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -55,7 +56,7 @@ export default function Pruefung() {
   async function begin() {
     if (!draw || busy) return;
     setBusy(true);
-    const t = makeTraining(draw.c, { mode: "pruefung", persona: draw.persona, level: draw.level, notes, minutes: talkMin });
+    const t = makeTraining(draw.c, { mode: "pruefung", persona: draw.persona, level: draw.level, prep, minutes: talkMin });
     await putTraining(t);
     router.push(`/gespraech/${t.id}`);
   }
@@ -66,7 +67,7 @@ export default function Pruefung() {
       <div className="rise">
         <PageHeader
           title="Vorbereitung"
-          sub="Lies die Situation und notiere deinen Plan. Wenn die Zeit abläuft, beginnt das Gespräch automatisch."
+          sub="Lies die Unterlage und schreib deine Themen und dein Ziel auf. Wenn die Zeit abläuft, beginnt das Gespräch automatisch."
           action={
             <span className="inline-flex h-12 items-center gap-2 rounded-full bg-butter px-5 text-[20px] font-semibold text-butter-ink num" aria-live="polite" aria-label="Verbleibende Vorbereitungszeit">
               <Clock size={20} /> {mm}
@@ -81,30 +82,13 @@ export default function Pruefung() {
               <Pill tone="butter">Stufe {draw.level}</Pill>
             </div>
             <h2 className="text-[26px] font-semibold leading-tight tracking-[-0.02em]">{draw.c.title}</h2>
-            <p className="mt-4 max-w-[68ch] text-[16px] leading-relaxed">{draw.c.situation}</p>
-            {draw.c.decided && (
-              <div className="mt-5 flex gap-3 rounded-[var(--radius-md)] border border-butter/30 bg-butter/[0.07] p-4">
-                <Lock size={18} className="mt-0.5 shrink-0 text-butter" />
-                <p className="text-[15px]">
-                  <span className="font-medium text-butter">Bereits entschieden: </span>
-                  {draw.c.decided}
-                </p>
-              </div>
-            )}
-            <h3 className="mb-2 mt-6 font-medium">Dein Auftrag</h3>
-            <p className="max-w-[68ch] text-text-2">{draw.c.goal}</p>
-            <label htmlFor="prep" className="mb-2 mt-6 block font-medium">
-              Deine Notizen
-            </label>
-            <textarea
-              id="prep"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              rows={5}
-              autoFocus
-              className="w-full resize-y rounded-[var(--radius-md)] border border-line-strong bg-white/[0.04] p-4 text-[15px] leading-relaxed placeholder:text-text-3 focus:border-butter/60 focus:outline-none"
-              placeholder="Einstieg, Kernbotschaft, Erwartung, mögliche Einwände …"
-            />
+            <div className="mt-6">
+              <CaseBriefing c={draw.c} />
+            </div>
+            <div className="mt-8 border-t border-line pt-6">
+              <h3 className="mb-4 text-[19px] font-semibold">Deine Vorbereitung</h3>
+              <PrepFields value={prep} onChange={setPrep} />
+            </div>
           </Panel>
           <Panel className="h-fit">
             <H2>Dein Gesprächspartner</H2>
@@ -134,9 +118,9 @@ export default function Pruefung() {
           <ol className="space-y-4">
             {[
               ["Ziehung", "LEAD wählt eine Situation, die du noch nicht trainiert hast, mit einem schwierigen Gesprächspartner."],
-              ["Vorbereitung", `${prepMin} Minuten, um die Lage zu erfassen und deinen Plan zu notieren.`],
+              ["Vorbereitung", `${prepMin} Minuten: Unterlage lesen, Themen und Ziel für den Termin aufschreiben.`],
               ["Gespräch", `${talkMin} Minuten. Unerwartete Einwände sind Teil der Übung. Danach endet das Gespräch automatisch.`],
-              ["Analyse", "Gesamtbewertung, Gesprächsspur, zehn Kompetenzen und stärkere Antworten."],
+              ["Reflexion und Analyse", "Kurze Selbsteinschätzung, dann Gesamtbewertung, Zielerreichung, Gesprächsspur, zehn Kompetenzen und stärkere Antworten."],
             ].map(([k, v], i) => (
               <li key={k} className="flex gap-4">
                 <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white/[0.07] text-[14px] font-semibold num">{i + 1}</span>
@@ -150,11 +134,11 @@ export default function Pruefung() {
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <div>
               <div className="mb-2 text-[14px] font-medium">Vorbereitungszeit</div>
-              <Segmented label="Vorbereitungszeit" value={prepMin} onChange={setPrepMin} options={[2, 3, 5].map((n) => ({ id: n, label: `${n} Min.` }))} />
+              <Segmented label="Vorbereitungszeit" value={prepMin} onChange={setPrepMin} options={[5, 10, 15].map((n) => ({ id: n, label: `${n} Min.` }))} />
             </div>
             <div>
               <div className="mb-2 text-[14px] font-medium">Gesprächszeit</div>
-              <Segmented label="Gesprächszeit" value={talkMin} onChange={setTalkMin} options={[8, 12, 15].map((n) => ({ id: n, label: `${n} Min.` }))} />
+              <Segmented label="Gesprächszeit" value={talkMin} onChange={setTalkMin} options={[10, 15, 20].map((n) => ({ id: n, label: `${n} Min.` }))} />
             </div>
           </div>
           <div className="mt-6">

@@ -1,14 +1,12 @@
 "use client";
 import { ArrowRight, CalendarClock, PenLine, Play } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { AiStatusLine, useAiStatus } from "@/components/ai-status";
-import { makeTraining } from "@/components/start-training";
+import { AiStatusLine } from "@/components/ai-status";
 import { CaseRow, HeroCase, nr } from "@/components/case-cards";
 import { useData } from "@/components/data";
 import { Spur } from "@/components/spur";
-import { AvatarStack, Button, ErrorNote, H2, Panel, Pill, ScoreValue, Skeleton } from "@/components/ui";
+import { AvatarStack, ErrorNote, H2, Panel, Pill, ScoreValue, Skeleton } from "@/components/ui";
 import { CASES, caseById } from "@/lib/cases";
 import { competenceLabel, scoreBand } from "@/lib/model";
 import { caseState, completed, learningFields, recommendations, weekStats } from "@/lib/progress";
@@ -19,11 +17,8 @@ function greeting() {
 }
 
 export default function Heute() {
-  const { ready, profile, trainings, error, putTraining } = useData();
+  const { ready, profile, trainings, error } = useData();
   const [now] = useState(() => Date.now());
-  const [starting, setStarting] = useState(false);
-  const router = useRouter();
-  const ai = useAiStatus();
   if (!ready) return <HeuteSkeleton />;
 
   const recs = recommendations(trainings, profile, 3);
@@ -65,25 +60,12 @@ export default function Heute() {
             state={next.state}
             level={next.level}
             action={
-              <>
-                <Button
-                  size="lg"
-                  className="h-12 px-5"
-                  loading={starting}
-                  disabled={!ai || (!ai.demo && !ai.available)}
-                  onClick={async () => {
-                    setStarting(true);
-                    const t = makeTraining(next.case, { mode: "training", persona: next.case.persona, level: next.level });
-                    await putTraining(t);
-                    router.push(`/gespraech/${t.id}`);
-                  }}
-                >
-                  Gespräch starten <ArrowRight size={18} />
-                </Button>
-                <Link href={`/fall/${next.case.id}`} className="inline-flex h-12 items-center whitespace-nowrap rounded-full px-3 text-[15px] font-medium text-text hover:bg-white/[0.08]">
-                  Briefing
-                </Link>
-              </>
+              <Link
+                href={`/fall/${next.case.id}#vorbereitung`}
+                className="inline-flex h-12 items-center gap-2 rounded-full bg-butter px-6 font-medium text-butter-ink shadow-[0_10px_24px_-12px_rgba(255,215,110,0.7)] transition-[filter,transform] duration-150 hover:brightness-105 active:scale-[0.985]"
+              >
+                Vorbereiten und starten <ArrowRight size={18} />
+              </Link>
             }
           />
         )}
