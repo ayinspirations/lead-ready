@@ -1,5 +1,5 @@
 "use client";
-import { ArrowDown, ArrowUp, Minus } from "lucide-react";
+import { ArrowDown, ArrowUp } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { categoryLabel, nr } from "@/components/case-cards";
@@ -59,42 +59,41 @@ export default function Fortschritt() {
 
       <div className="mb-5 grid grid-cols-1 gap-5 [&>*]:min-w-0 lg:grid-cols-[1.2fr_1fr]">
         <Panel>
-          <H2 action={<span className="text-[13px] text-text-3">gewichtet nach Aktualität</span>}>Kompetenzprofil</H2>
-          <ul className="space-y-3.5">
+          <H2 action={<span className="text-[13px] text-text-3 num">aus {done.length} {done.length === 1 ? "Training" : "Trainings"}</span>}>Kompetenzprofil</H2>
+          <ul className="space-y-4">
             {COMPETENCES.map((def) => {
               const p = prof.find((x) => x.id === def.id)!;
               const delta = p.value !== null && p.previous !== null ? Math.round((p.value - p.previous) * 10) / 10 : null;
               const isChanged = changed.has(def.id);
               return (
-                <li key={def.id} className={cx("rounded-[var(--radius-sm)] p-2 -m-2", isChanged && "changed bg-butter/[0.06]")}>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-[15px]">
-                      {def.label}
-                      {isChanged && <span className="ml-2 text-[12px] font-medium text-butter">verändert</span>}
+                <li key={def.id}>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="flex min-w-0 items-center gap-2 text-[15px]">
+                      <span className="truncate">{def.label}</span>
+                      {isChanged && <span className="changed size-1.5 shrink-0 rounded-full bg-butter" title="seit deinem letzten Besuch verändert" />}
                     </span>
-                    <span className="flex items-center gap-2">
-                      {delta !== null && delta !== 0 && (
-                        <span className={cx("flex items-center text-[12px] num", delta > 0 ? "text-good" : "text-bad")}>
+                    <span className="flex shrink-0 items-center gap-2.5">
+                      {delta !== null && delta !== 0 ? (
+                        <span className={cx("flex items-center gap-0.5 text-[12px] num", delta > 0 ? "text-good" : "text-bad")}>
                           {delta > 0 ? <ArrowUp size={12} /> : <ArrowDown size={12} />}
                           {Math.abs(delta).toLocaleString("de-DE")}
                         </span>
-                      )}
-                      {delta === 0 && <Minus size={12} className="text-text-3" />}
-                      <span className="w-8 text-right font-semibold">
+                      ) : null}
+                      <span className="w-8 text-right text-[15px] font-semibold">
                         <ScoreValue value={p.value} />
                       </span>
                     </span>
                   </div>
-                  <div className="relative mt-1.5 h-2 rounded-full bg-panel-3">
+                  <div className="relative mt-2 h-1.5 rounded-full bg-panel-3">
                     {p.value !== null && (
                       <span
                         className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500"
                         style={{ width: `${p.value * 10}%`, background: p.value >= 7 ? "var(--good)" : p.value >= 5 ? "var(--mid)" : "var(--bad)" }}
                       />
                     )}
-                    {p.previous !== null && <span className="absolute -top-0.5 h-3 w-0.5 rounded bg-text/60" style={{ left: `${p.previous * 10}%` }} title="vorher" />}
+                    {p.previous !== null && p.previous !== p.value && <span className="absolute -top-[3px] h-3 w-0.5 rounded bg-text/70" style={{ left: `${p.previous * 10}%` }} title="vorher" />}
                   </div>
-                  <div className="mt-1 text-[12px] text-text-3 num">{p.samples ? `${p.samples} ${p.samples === 1 ? "Bewertung" : "Bewertungen"}` : "noch nicht beobachtet"}</div>
+                  {p.samples === 0 && <div className="mt-1 text-[12px] text-text-3">noch nicht beobachtet</div>}
                 </li>
               );
             })}

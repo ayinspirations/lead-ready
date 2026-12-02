@@ -37,6 +37,11 @@ export default function Gespraech() {
   const [now, setNow] = useState(() => Date.now());
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const toBottom = (smooth = false) => {
+    const el = listRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: smooth ? "smooth" : "auto" });
+  };
   const [vv, setVv] = useState<{ h: number; top: number } | null>(null);
 
   // Fit the conversation exactly into the visible area, also while the on-screen keyboard is open (iOS).
@@ -78,8 +83,13 @@ export default function Gespraech() {
   }, [draft]);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    toBottom(true);
   }, [t?.messages.length, waiting]);
+
+  useEffect(() => {
+    // when the on-screen keyboard opens or closes, keep the latest message visible
+    toBottom();
+  }, [vv?.h]);
 
   useEffect(() => {
     if (!t?.deadline) return;
@@ -326,7 +336,7 @@ export default function Gespraech() {
           </Button>
         </header>
 
-        <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6" aria-live="polite">
+        <div ref={listRef} className="flex-1 overflow-y-auto overscroll-contain px-4 py-6 sm:px-6" aria-live="polite">
           <div className="mx-auto flex max-w-[720px] flex-col gap-5">
             <p className="text-center text-[12px] text-text-3">
               Du bist die Führungskraft. {firstName(e)} beginnt.
@@ -411,6 +421,10 @@ export default function Gespraech() {
                 ref={inputRef}
                 value={draft}
                 onChange={(ev) => setDraft(ev.target.value)}
+                onFocus={() => {
+                  toBottom();
+                  setTimeout(() => toBottom(), 350);
+                }}
                 onKeyDown={(ev) => {
                   if (ev.key === "Enter" && !ev.shiftKey && !ev.nativeEvent.isComposing) {
                     ev.preventDefault();

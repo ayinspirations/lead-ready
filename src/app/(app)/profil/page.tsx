@@ -60,7 +60,7 @@ export default function Profil() {
     router.replace("/");
   }
 
-  const field = "h-11 w-full rounded-[var(--radius-md)] border border-line-strong bg-white/[0.04] px-4 focus:border-butter/60 focus:outline-none";
+  const field = "block h-11 w-full min-w-0 appearance-none rounded-[var(--radius-md)] border border-line-strong bg-white/[0.04] px-4 text-left focus:border-butter/60 focus:outline-none [&::-webkit-date-and-time-value]:text-left";
 
   return (
     <div className="rise">
@@ -85,7 +85,7 @@ export default function Profil() {
                 <option value="erfahren" className="bg-panel-solid">Erfahren</option>
               </select>
             </label>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 [&>*]:min-w-0">
               <label className="block">
                 <span className="mb-1.5 block text-[14px] text-text-2">Assessment-Termin</span>
                 <input type="date" value={profile.assessmentDate ?? ""} onChange={(e) => save({ assessmentDate: e.target.value || null })} className={field} />
