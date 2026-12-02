@@ -193,8 +193,13 @@ export default function Gespraech() {
       setError(r.status === 423 ? `Die KI-Zeit ist vorbei. Das Gespräch ist gespeichert; die Analyse kannst du ab ${clock(r.changesAt ?? null)} erstellen.` : r.error);
       return;
     }
+    // The transcript is not stored: it stays only in this browser tab for the debrief and is then gone.
+    try {
+      sessionStorage.setItem(`lead:transcript:${t.id}`, JSON.stringify(t.messages));
+    } catch {}
     const done: Training = {
       ...t,
+      messages: [],
       status: "abgeschlossen",
       reflection: reflection.trim() || null,
       analysis: r.data,

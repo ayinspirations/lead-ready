@@ -79,6 +79,10 @@ export default function Welcome() {
         <p className="mt-10 max-w-[56ch] text-[13px] leading-relaxed text-text-3">
           LEAD ist ein Lern- und Trainingswerkzeug. Die Auswertungen sind Lernfeedback, keine Eignungsdiagnostik und keine Garantie für ein Assessment.
         </p>
+        <nav className="mt-4 flex gap-5 text-[13px] text-text-3">
+          <a href="/impressum" className="hover:text-text">Impressum</a>
+          <a href="/datenschutz" className="hover:text-text">Datenschutz</a>
+        </nav>
       </div>
 
       <div className="rise relative" style={{ animationDelay: "120ms" }} aria-label="Beispiel eines Trainings">

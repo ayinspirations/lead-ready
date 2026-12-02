@@ -5,7 +5,7 @@ import { useState } from "react";
 import { post } from "@/components/api";
 import { categoryLabel } from "@/components/case-cards";
 import { useData } from "@/components/data";
-import { CaseBriefing, EmployeeCard, LevelPicker, PrepFields, Segmented, StartButton, prepReady } from "@/components/setup";
+import { AiConsentBox, CaseBriefing, EmployeeCard, LevelPicker, PrepFields, Segmented, StartButton, prepReady, useAiConsent } from "@/components/setup";
 import type { Preparation } from "@/lib/types";
 import { PageHeader } from "@/components/shell";
 import { makeTraining } from "@/components/start-training";
@@ -24,8 +24,11 @@ export default function Frei() {
   const [level, setLevel] = useState<Level>(2);
   const [mode, setMode] = useState<Mode>("training");
   const [prep, setPrep] = useState<Preparation>({ themes: "", goal: "" });
+  const consent = useAiConsent();
+  const [agree, setAgree] = useState(false);
 
   async function build() {
+    if (consent.needed) await consent.give();
     setBusy(true);
     setError(null);
     const r = await post<Case>("/api/case", { description: text });
@@ -71,7 +74,8 @@ export default function Frei() {
             <span>{text.length}/2500</span>
           </div>
           {error && <div className="mt-4"><ErrorNote>{error}</ErrorNote></div>}
-          <Button className="mt-4" onClick={build} loading={busy && !c} disabled={text.trim().length < 40}>
+          {consent.needed && <div className="mt-4"><AiConsentBox checked={agree} onChange={setAgree} /></div>}
+          <Button className="mt-4" onClick={build} loading={busy && !c} disabled={text.trim().length < 40 || (consent.needed && !agree)}>
             {c ? "Fall neu erstellen" : "Übungsfall erstellen"}
           </Button>
         </Panel>

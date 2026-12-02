@@ -3,7 +3,7 @@ import { COMPETENCE_IDS } from "@/lib/model";
 import { deepseek, parseJson } from "@/lib/server/deepseek";
 import { demoAnalysis } from "@/lib/server/demo";
 import { guardAi } from "@/lib/server/guard";
-import { readCase, readMessages, readPrep } from "@/lib/server/input";
+import { readCase, readMessages, readPrep, scrub } from "@/lib/server/input";
 import { clip } from "@/lib/server/guard";
 import { analysisSystemPrompt, analysisUserPrompt } from "@/lib/server/prompts";
 import type { Analysis, Coverage, PreparationReview } from "@/lib/types";
@@ -61,7 +61,7 @@ export async function POST(req: Request) {
   if (leaderTurns === 0) return NextResponse.json({ error: "Im Gespräch gibt es noch keine Aussage von dir." }, { status: 400 });
   const persona = typeof body.persona === "string" ? body.persona : c.persona;
   const prep = readPrep(body.prep);
-  const reflection = clip(body.reflection, 1500);
+  const reflection = scrub(clip(body.reflection, 1500));
   if (demo) return NextResponse.json(demoAnalysis(c, messages, prep, reflection));
   try {
     const out = await deepseek(

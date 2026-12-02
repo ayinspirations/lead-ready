@@ -4,7 +4,9 @@ import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import type { Case } from "@/lib/cases";
 import { LEVELS, STEPS, type Level } from "@/lib/model";
+import { LEGAL } from "@/lib/legal";
 import type { Preparation } from "@/lib/types";
+import { useData } from "./data";
 import { PERSONAS, castById, personaById } from "@/lib/people";
 import { clock, minutesLeft, useAiStatus } from "./ai-status";
 import { Button, Portrait, cx } from "./ui";
@@ -98,13 +100,46 @@ export function FiveSteps({ defaultOpen = false }: { defaultOpen?: boolean }) {
   );
 }
 
+/** One-time consent to send training texts to the AI provider (needed while it runs outside the EU). */
+export function useAiConsent() {
+  const { profile, updateProfile } = useData();
+  const s = useAiStatus();
+  const needed = !LEGAL.ai.euHosted && !!s && !s.demo;
+  const given = !!profile.aiConsent;
+  return { needed: needed && !given, give: () => updateProfile({ aiConsent: new Date().toISOString() }) };
+}
+
+export function AiConsentBox({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="mb-3 flex cursor-pointer gap-3 rounded-[var(--radius-md)] border border-line bg-white/[0.03] p-3 text-[13px] leading-relaxed text-text-2">
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-[var(--butter)]" />
+      <span>
+        Ich willige ein, dass der Falltext und meine Gesprächstexte – ohne Name, E-Mail und Konto-Kennung – zur KI-Verarbeitung an {LEGAL.ai.name} ({LEGAL.ai.country}) übermittelt werden. Dort gilt kein der EU vergleichbares Datenschutzniveau. Widerruf jederzeit im Profil.{" "}
+        <a href="/datenschutz" target="_blank" className="underline hover:text-text">Mehr dazu</a>
+      </span>
+    </label>
+  );
+}
+
 export function StartButton({ onStart, busy, label = "Gespräch beginnen", minMinutes = 20, disabled }: { onStart: () => void; busy?: boolean; label?: string; minMinutes?: number; disabled?: boolean }) {
   const s = useAiStatus();
   const left = minutesLeft(s);
   const blocked = s && !s.demo && !s.available;
+  const consent = useAiConsent();
+  const [agree, setAgree] = useState(false);
   return (
     <div>
-      <Button size="lg" className="w-full" onClick={onStart} loading={busy} disabled={!s || !!blocked || disabled}>
+      {consent.needed && <AiConsentBox checked={agree} onChange={setAgree} />}
+      <Button
+        size="lg"
+        className="w-full"
+        onClick={async () => {
+          if (consent.needed) await consent.give();
+          onStart();
+        }}
+        loading={busy}
+        disabled={!s || !!blocked || disabled || (consent.needed && !agree)}
+      >
         {label}
       </Button>
       {blocked ? (

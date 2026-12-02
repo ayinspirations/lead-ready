@@ -90,6 +90,7 @@ export type Profile = {
   weeklyGoal: number;
   onboarded: boolean;
   seenCompetences?: Partial<Record<CompetenceId, number>>; // last acknowledged values (for highlight-until-seen)
+  aiConsent?: string | null; // when the user consented to the AI transfer (third country)
 };
 
 export const EMPTY_PROFILE: Profile = {

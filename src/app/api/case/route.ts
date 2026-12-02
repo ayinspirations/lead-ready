@@ -2,14 +2,14 @@ import { NextResponse } from "next/server";
 import { CAST } from "@/lib/people";
 import { deepseek, parseJson } from "@/lib/server/deepseek";
 import { clip, guardAi } from "@/lib/server/guard";
-import { readCase } from "@/lib/server/input";
+import { readCase, scrub } from "@/lib/server/input";
 import { freeCaseSystemPrompt } from "@/lib/server/prompts";
 
 export async function POST(req: Request) {
   const { error, demo } = await guardAi();
   if (error) return error;
   const body = await req.json().catch(() => ({}));
-  const description = clip(body.description, 2500);
+  const description = scrub(clip(body.description, 2500));
   if (description.length < 40) return NextResponse.json({ error: "Beschreibe die Situation in ein paar Sätzen (mindestens 40 Zeichen)." }, { status: 400 });
   const id = `frei-${crypto.randomUUID().slice(0, 8)}`;
   if (demo) {
