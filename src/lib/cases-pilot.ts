@@ -16,7 +16,7 @@ export const CASES_PILOT: CaseInput[] = [
     topics: [
       {
         title: "Beteiligung und Arbeitsweise",
-        text: "In den letzten Monaten hat sich einiges verändert, ohne dass es einen erkennbaren Auslöser gab. Bei der Vorbereitung auf das Gespräch bist du deine Notizen und die Teamunterlagen durchgegangen und hast Folgendes festgehalten:",
+        text: "In den letzten Monaten hat sich einiges verändert, ohne dass es einen erkennbaren Auslöser gab. Zur Vorbereitung auf das Gespräch bist du deine Notizen und die Teamunterlagen noch einmal durchgegangen.",
         facts: [
           "In den letzten fünf wöchentlichen Teamrunden hat Samuel keinen eigenen Tagesordnungspunkt eingebracht. Auf Nachfragen antwortet er knapp. In der letzten Runde hat er die gesamte Zeit über kaum etwas gesagt, obwohl es um ein Thema aus seinem Verantwortungsbereich ging.",
           "Die monatliche Prüfdokumentation für die Zulieferteile, die Samuel verantwortet, kam in den letzten drei Monaten zweimal einige Tage nach dem vereinbarten Termin. Inhaltlich war sie vollständig und korrekt. Früher hat er sie meist vor dem Termin abgegeben.",
@@ -79,7 +79,7 @@ export const CASES_PILOT: CaseInput[] = [
     topics: [
       {
         title: "Die Situation im Team",
-        text: "Im letzten Jahr hat das Team drei Nachwuchskräfte eingestellt, die alle von Thomas eingearbeitet wurden. Die Entwicklung seitdem hast du dir für das Gespräch noch einmal vor Augen geführt:",
+        text: "Im letzten Jahr hat das Team drei Nachwuchskräfte eingestellt, die alle von Thomas eingearbeitet wurden.",
         facts: [
           "Zwei der drei haben das Unternehmen inzwischen wieder verlassen, die zweite vor vier Wochen. In beiden Austrittsgesprächen, deren Protokolle dir die Personalabteilung zur Verfügung gestellt hat, wird die Einarbeitung als belastend beschrieben. In einem Protokoll steht wörtlich: „Fragen waren unerwünscht. Man hat sich jedes Mal dumm gefühlt.“",
           "Die dritte Nachwuchskraft, Mira, hat dich letzte Woche um ein Gespräch gebeten und gefragt, ob eine Versetzung in ein anderes Team möglich ist. Auf deine Frage nach dem Grund sagte sie nur, die Zusammenarbeit mit Thomas sei „schwierig“. Mehr wollte sie nicht sagen.",

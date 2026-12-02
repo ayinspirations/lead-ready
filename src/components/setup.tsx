@@ -1,6 +1,6 @@
 "use client";
 // Conversation setup shared by the case briefing and free training.
-import { ChevronDown, Lock } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import type { Case } from "@/lib/cases";
 import { LEVELS, STEPS, type Level } from "@/lib/model";
@@ -118,11 +118,16 @@ export function StartButton({ onStart, busy, label = "Gespräch beginnen", minMi
   );
 }
 
-/** The case as a briefing document: occasion, background, topic fields with observations, fixed conditions. */
+/** The case as a briefing document in continuous prose: the leader has to work out the topics themselves. */
 export function CaseBriefing({ c, compact = false }: { c: Case; compact?: boolean }) {
   const e = castById(c.employee);
   const h = compact ? "mb-1.5 mt-5 text-[13px] font-medium text-text-3" : "mb-2 mt-7 text-[16px] font-semibold";
   const p = compact ? "text-[14px] leading-relaxed text-text-2" : "max-w-[68ch] text-[16px] leading-relaxed";
+  const split = (t?: string) => (t ? t.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean) : []);
+  const situation = [
+    ...c.topics.flatMap((t) => [...split(t.text), ...(t.facts ?? []), ...split(t.after)]),
+    ...(c.decided && !c.topics.some((t) => (t.after ?? "").includes(c.decided!)) ? [`Fest steht: ${c.decided}`] : []),
+  ];
   return (
     <div>
       <h3 className={cx(h, "mt-0")}>Anlass</h3>
@@ -135,46 +140,14 @@ export function CaseBriefing({ c, compact = false }: { c: Case; compact?: boolea
           </p>
         ))}
       </div>
-      <h3 className={h}>Themenfelder für das Gespräch</h3>
-      <ol className={cx("space-y-5", compact && "space-y-3")}>
-        {c.topics.map((t, i) => (
-          <li key={i} className="flex gap-3">
-            <span className={cx("grid shrink-0 place-items-center rounded-full bg-white/[0.08] font-semibold num", compact ? "size-6 text-[12px]" : "mt-0.5 size-7 text-[13px]")}>{i + 1}</span>
-            <div className="min-w-0">
-              <div className={cx("font-medium", compact ? "text-[14px]" : "text-[16px]")}>{t.title}</div>
-              {t.text.split(/\n\s*\n/).map((para, k) => (
-                <p key={k} className={cx(p, k === 0 ? "mt-1" : "mt-3")}>
-                  {para}
-                </p>
-              ))}
-              {t.facts && t.facts.length > 0 && (
-                <ol className={cx("mt-3 space-y-3", compact ? "text-[13px]" : "text-[15px]")}>
-                  {t.facts.map((f, k) => (
-                    <li key={k} className="flex gap-3 leading-relaxed text-text-2">
-                      <span className="w-4 shrink-0 text-right text-text-3 num">{k + 1}.</span>
-                      <span className="min-w-0">{f}</span>
-                    </li>
-                  ))}
-                </ol>
-              )}
-              {t.after?.split(/\n\s*\n/).map((para, k) => (
-                <p key={k} className={cx(p, "mt-3")}>
-                  {para}
-                </p>
-              ))}
-            </div>
-          </li>
+      <h3 className={h}>Die aktuelle Situation</h3>
+      <div className="space-y-3">
+        {situation.map((para, i) => (
+          <p key={i} className={p}>
+            {para}
+          </p>
         ))}
-      </ol>
-      {c.decided && (
-        <div className={cx("flex gap-3 rounded-[var(--radius-md)] border border-butter/30 bg-butter/[0.07]", compact ? "mt-4 p-3 text-[14px]" : "mt-7 p-4")}>
-          <Lock size={18} className="mt-0.5 shrink-0 text-butter" />
-          <div>
-            <div className="text-[14px] font-medium text-butter">Bereits entschieden</div>
-            <p className={compact ? "" : "mt-0.5 text-[15px]"}>{c.decided}</p>
-          </div>
-        </div>
-      )}
+      </div>
       {!compact && <p className="mt-7 text-[13px] text-text-3">Es gibt keine Musterlösung. Unterschiedliche Wege können gleich gut zum Ziel führen – führe das Gespräch so, wie du es in der Realität tun würdest.</p>}
     </div>
   );
@@ -199,7 +172,7 @@ export function PrepFields({ value, onChange, autoFocus }: { value: Preparation;
           rows={5}
           maxLength={2000}
           autoFocus={autoFocus}
-          placeholder={"z. B.\nRückgang beim Engagement in den Teamrunden\nAbgelehnte Verbesserungsvorschläge"}
+          placeholder="Ein Thema pro Zeile"
           className={area}
         />
       </div>
@@ -214,7 +187,7 @@ export function PrepFields({ value, onChange, autoFocus }: { value: Preparation;
           onChange={(e) => onChange({ ...value, goal: e.target.value })}
           rows={3}
           maxLength={1000}
-          placeholder="z. B. Ursachen verstehen und zwei konkrete nächste Schritte mit Termin vereinbaren"
+          placeholder="Was soll am Ende stehen?"
           className={area}
         />
       </div>
