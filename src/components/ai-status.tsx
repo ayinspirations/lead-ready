@@ -50,7 +50,8 @@ export function AiStatusLine({ compact = false, short = false }: { compact?: boo
   if (!s) return <div className="h-5" aria-hidden />;
   const color = s.demo ? "var(--lavender)" : s.available ? "var(--mint)" : "var(--butter)";
   let text: string;
-  if (short) text = s.demo ? "Demo-Modus" : s.available ? (s.changesAt ? `KI bis ${clock(s.changesAt)}` : "KI verfügbar") : `KI-Pause bis ${clock(s.changesAt)}`;
+  const hhmm = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "");
+  if (short) text = s.demo ? "Demo-Modus" : s.available ? (s.changesAt ? `KI bis ${hhmm(s.changesAt)}` : "KI verfügbar") : `KI-Pause bis ${hhmm(s.changesAt)}`;
   else if (s.demo) text = "Demo-Modus · Gespräche ohne echte KI";
   else if (s.available) text = s.changesAt ? `KI-Gespräche verfügbar bis ${clock(s.changesAt)}` : "KI-Gespräche verfügbar";
   else text = `KI-Pause bis ${clock(s.changesAt)}${compact ? "" : " · Katalog, Analysen und Fortschritt bleiben offen"}`;

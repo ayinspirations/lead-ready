@@ -37,6 +37,25 @@ export default function Gespraech() {
   const [now, setNow] = useState(() => Date.now());
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const [vv, setVv] = useState<{ h: number; top: number } | null>(null);
+
+  // Fit the conversation exactly into the visible area, also while the on-screen keyboard is open (iOS).
+  useEffect(() => {
+    const v = window.visualViewport;
+    const html = document.documentElement;
+    const prev = html.style.overflow;
+    html.style.overflow = "hidden";
+    if (!v) return () => void (html.style.overflow = prev);
+    const on = () => setVv({ h: Math.round(v.height), top: Math.round(v.offsetTop) });
+    on();
+    v.addEventListener("resize", on);
+    v.addEventListener("scroll", on);
+    return () => {
+      v.removeEventListener("resize", on);
+      v.removeEventListener("scroll", on);
+      html.style.overflow = prev;
+    };
+  }, []);
   const autoEnded = useRef(false);
 
   const dictation = useDictation((text) => setDraft(text));
@@ -49,6 +68,14 @@ export default function Gespraech() {
       else setT(x);
     });
   }, [ready, id, router]);
+
+  useEffect(() => {
+    // grow the input with its content, up to max-h-40
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+  }, [draft]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -185,7 +212,7 @@ export default function Gespraech() {
   if (analyzing) return <AnalyzingScreen name={firstName(e)} turns={leaderTurns} />;
 
   return (
-    <div className="flex h-dvh gap-3 p-0 md:p-3">
+    <div className="fixed inset-x-0 top-0 flex gap-3 overflow-hidden p-0 md:p-3" style={{ height: vv ? vv.h : "100dvh", transform: vv?.top ? `translateY(${vv.top}px)` : undefined }}>
       {/* side panel: who, what, preparation */}
       <aside className="glass hidden w-[320px] shrink-0 flex-col gap-5 overflow-y-auto rounded-[24px] p-5 lg:flex">
         <Link href={c.nr ? `/fall/${c.id}` : "/heute"} className="inline-flex items-center gap-2 text-sm text-text-2 hover:text-text">
@@ -224,18 +251,17 @@ export default function Gespraech() {
 
       {/* conversation */}
       <section className="glass flex min-w-0 flex-1 flex-col overflow-hidden md:rounded-[24px]" aria-label="Gespräch">
-        <header className="flex items-center gap-3 border-b border-line px-4 py-3 sm:px-5">
-          <Link href={c.nr ? `/fall/${c.id}` : "/heute"} aria-label="Zurück" className="grid size-9 place-items-center rounded-full text-text-2 hover:bg-white/[0.06] lg:hidden">
+        <header className="flex items-center gap-1.5 border-b border-line px-3 pb-2.5 pt-[max(10px,env(safe-area-inset-top))] sm:gap-3 sm:px-5 sm:py-3">
+          <Link href={c.nr ? `/fall/${c.id}` : "/heute"} aria-label="Zurück" className="grid size-8 shrink-0 place-items-center rounded-full text-text-2 hover:bg-white/[0.06] sm:size-9 lg:hidden">
             <ArrowLeft size={18} />
           </Link>
-          <Portrait person={e} size={36} className="lg:hidden" />
-          <div className="min-w-0 flex-1">
+          <Portrait person={e} size={34} className="lg:hidden" />
+          <div className="min-w-[60px] flex-1">
             <div className="truncate text-[15px] font-medium">
-              <span className="lg:hidden">{e.name}</span>
+              <span className="lg:hidden">{firstName(e)}</span>
               <span className="hidden lg:inline">Gespräch mit {e.name}</span>
             </div>
-            <div className="truncate text-[12px] text-text-3">
-              <span className="lg:hidden">{MODES[t.mode].label} · </span>
+            <div className="hidden truncate text-[12px] text-text-3 lg:block">
               <span className="num">{leaderTurns}</span> {leaderTurns === 1 ? "Aussage" : "Aussagen"} von dir
             </div>
             <div className="mt-0.5 [&_p]:text-[12px]">
@@ -244,8 +270,8 @@ export default function Gespraech() {
             </div>
           </div>
           {mmss && (
-            <span className={cx("inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[14px] font-medium num", (remaining ?? 0) < 120 ? "bg-danger/15 text-danger" : "bg-white/[0.07]")} aria-label="Verbleibende Zeit">
-              <Timer size={15} /> {mmss}
+            <span className={cx("inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-2.5 text-[13px] font-medium num sm:h-9 sm:gap-1.5 sm:px-3 sm:text-[14px]", (remaining ?? 0) < 120 ? "bg-danger/15 text-danger" : "bg-white/[0.07]")} aria-label="Verbleibende Zeit">
+              <Timer size={14} /> {mmss}
             </span>
           )}
           <button
@@ -257,7 +283,7 @@ export default function Gespraech() {
             aria-pressed={voice}
             aria-label={voice ? "Vorlesen ausschalten" : "Antworten vorlesen"}
             title={voice ? "Vorlesen ausschalten" : "Antworten vorlesen"}
-            className={cx("grid size-9 place-items-center rounded-full transition-colors", voice ? "bg-lavender text-lavender-ink" : "text-text-2 hover:bg-white/[0.06]")}
+            className={cx("hidden size-9 shrink-0 place-items-center rounded-full transition-colors sm:grid", voice ? "bg-lavender text-lavender-ink" : "text-text-2 hover:bg-white/[0.06]")}
           >
             {voice ? <Volume2 size={18} /> : <VolumeX size={18} />}
           </button>
@@ -270,7 +296,7 @@ export default function Gespraech() {
           >
             <FileText size={18} />
           </button>
-          <Button variant="secondary" size="sm" onClick={() => setConfirmEnd(true)}>
+          <Button variant="secondary" size="sm" className="h-8 shrink-0 px-3 text-[13px] sm:h-9 sm:px-3.5 sm:text-sm" onClick={() => setConfirmEnd(true)}>
             Beenden
           </Button>
         </header>
@@ -369,8 +395,20 @@ export default function Gespraech() {
                 rows={1}
                 maxLength={2000}
                 placeholder={dictation.listening ? "Ich höre zu …" : `Antwort an ${firstName(e)}`}
-                className="max-h-40 min-h-[40px] flex-1 resize-none bg-transparent py-2.5 text-[15px] leading-relaxed placeholder:text-text-3 focus:outline-none [field-sizing:content]"
+                className="max-h-40 min-h-[40px] w-0 min-w-0 flex-1 resize-none bg-transparent py-2 text-[16px] leading-relaxed placeholder:text-text-3 focus:outline-none"
               />
+              <button
+                type="button"
+                onClick={() => {
+                  setVoice((v) => !v);
+                  stopSpeaking();
+                }}
+                aria-pressed={voice}
+                aria-label={voice ? "Vorlesen ausschalten" : "Antworten vorlesen"}
+                className={cx("grid size-10 shrink-0 place-items-center rounded-full transition-colors sm:hidden", voice ? "bg-lavender text-lavender-ink" : "text-text-2")}
+              >
+                {voice ? <Volume2 size={18} /> : <VolumeX size={18} />}
+              </button>
               {dictation.supported && (
                 <button
                   type="button"
