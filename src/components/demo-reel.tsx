@@ -9,10 +9,10 @@ import { cx } from "./ui";
 
 const SCENES = [
   { id: 0, label: "Fall wählen", short: "Fall", start: 0 },
-  { id: 1, label: "Gespräch führen", short: "Gespräch", start: 4200 },
-  { id: 2, label: "Debrief", short: "Debrief", start: 12800 },
+  { id: 1, label: "Gespräch führen", short: "Gespräch", start: 2700 },
+  { id: 2, label: "Debrief", short: "Debrief", start: 10300 },
 ] as const;
-const LOOP = 19800;
+const LOOP = 17300;
 
 const CASES = [
   { nr: "05", title: "Ein Mitarbeiter hat seine Motivation verloren", who: "samuel", area: "Mitarbeiterführung" },
@@ -21,10 +21,10 @@ const CASES = [
 ];
 
 const TALK = [
-  { at: 4800, role: "employee", text: "Du hast ja keine Ahnung von unserem Bereich. Wir dürfen es ausbaden." },
-  { at: 6200, role: "leader", text: "Ich höre, dass dich die Planungsänderung wütend macht. Was hat sie für deine Schicht bedeutet?" },
-  { at: 9300, role: "employee", text: "Ehrlich? Ich hatte meinen Leuten freie Samstage versprochen." },
-  { at: 10600, role: "leader", text: "Dann lass uns gemeinsam klären, wie wir die Schichten fair verteilen." },
+  { at: 3400, role: "employee", text: "Du hast ja keine Ahnung von unserem Bereich. Wir dürfen es ausbaden." },
+  { at: 4600, role: "leader", text: "Ich höre, dass dich die Planungsänderung wütend macht. Was hat sie für deine Schicht bedeutet?" },
+  { at: 6000, role: "employee", text: "Ehrlich? Ich hatte meinen Leuten freie Samstage versprochen." },
+  { at: 7200, role: "leader", text: "Dann lass uns gemeinsam klären, wie wir die Schichten fair verteilen." },
 ] as const;
 
 const TRACK: { step: number; q: Quality }[] = [
@@ -64,7 +64,7 @@ function useReel(paused: boolean, reduced: boolean) {
     setT(ms);
   };
   // reduced motion: calm cuts between finished scenes every 5 s instead of playing the timeline
-  const shown = reduced ? [3900, 12700, LOOP - 1][Math.floor(t / 5000) % 3] : t;
+  const shown = reduced ? [2600, 10200, LOOP - 1][Math.floor(t / 5000) % 3] : t;
   return { t: shown, jump };
 }
 
@@ -131,8 +131,8 @@ export function DemoReel({ className }: { className?: string }) {
           <div className="space-y-2.5">
             {CASES.map((c, i) => {
               const inAt = 200 + i * 140;
-              const picked = c.nr === "14" && on(1800);
-              const pressed = c.nr === "14" && on(2900) && !on(3200);
+              const picked = c.nr === "14" && on(1500);
+              const pressed = c.nr === "14" && on(2100) && !on(2350);
               const e = castById(c.who);
               return (
                 <div
@@ -140,7 +140,7 @@ export function DemoReel({ className }: { className?: string }) {
                   className={cx(
                     "flex items-center gap-3 rounded-[16px] border p-2.5 pr-3 transition-[transform,opacity,border-color,background-color,box-shadow] duration-500 ease-[var(--ease-out)]",
                     picked ? "border-butter/70 bg-butter/[0.08] shadow-[0_12px_30px_-16px_rgba(255,215,110,0.6)]" : "border-line bg-white/[0.03]",
-                    !picked && on(1800) && "opacity-60",
+                    !picked && on(1500) && "opacity-60",
                   )}
                   style={{ opacity: on(inAt) ? undefined : 0, transform: `${on(inAt) ? "translateY(0)" : "translateY(14px)"} scale(${pressed ? 0.97 : picked ? 1.02 : 1})` }}
                 >
@@ -155,12 +155,6 @@ export function DemoReel({ className }: { className?: string }) {
                 </div>
               );
             })}
-          </div>
-          <div
-            className="mt-4 inline-flex h-10 items-center rounded-full bg-butter px-5 text-[14px] font-medium text-butter-ink transition-[transform,opacity] duration-500 ease-[var(--ease-out)]"
-            style={{ opacity: on(2300) ? 1 : 0, transform: on(2300) ? "none" : "translateY(8px)" }}
-          >
-            Vorbereiten und starten
           </div>
         </Scene>
 
@@ -177,7 +171,7 @@ export function DemoReel({ className }: { className?: string }) {
               <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
                 <span
                   className="block h-full rounded-full bg-lavender transition-[width] duration-700 ease-[var(--ease-out)]"
-                  style={{ width: `${on(12000) ? 78 : on(9300) ? 55 : on(7400) ? 30 : 15}%` }}
+                  style={{ width: `${on(8000) ? 78 : on(6000) ? 55 : on(4800) ? 30 : 15}%` }}
                 />
               </div>
             </div>
@@ -185,22 +179,20 @@ export function DemoReel({ className }: { className?: string }) {
           <div className="space-y-2.5">
             {TALK.map((m, i) => {
               if (!on(m.at)) return null;
-              const typed = m.role === "leader" ? Math.min(m.text.length, Math.floor(since(m.at) / 22)) : m.text.length;
               return m.role === "employee" ? (
                 <div key={i} className="reel-in flex items-end gap-2">
                   <Image src={castById("stefan").photo} alt="" width={24} height={24} className="size-6 rounded-full object-cover" />
                   <p className="max-w-[85%] rounded-[16px] rounded-bl-md border border-[var(--violet-line)] bg-violet px-3 py-2 text-[13px] leading-relaxed">{m.text}</p>
                 </div>
               ) : (
-                <div key={i} className="reel-in flex justify-end">
+                <div key={i} className="reel-in-right flex justify-end">
                   <p className="max-w-[85%] rounded-[16px] rounded-br-md border border-butter/25 bg-butter/[0.09] px-3 py-2 text-[13px] leading-relaxed">
-                    {m.text.slice(0, typed)}
-                    {typed < m.text.length && <span className="ml-0.5 inline-block h-3.5 w-[2px] translate-y-0.5 animate-pulse bg-butter" />}
+                    {m.text}
                   </p>
                 </div>
               );
             })}
-            {(on(4300) && !on(4800)) || (on(8700) && !on(9300)) ? (
+            {(on(3000) && !on(3400)) || (on(5500) && !on(6000)) ? (
               <div className="typing flex items-end gap-2">
                 <span className="size-6" />
                 <span className="flex gap-1 rounded-[16px] rounded-bl-md border border-[var(--violet-line)] bg-violet px-3 py-2.5">
@@ -219,7 +211,7 @@ export function DemoReel({ className }: { className?: string }) {
             <div className="rounded-[18px] bg-lavender px-4 py-3 text-lavender-ink">
               <div className="text-[12px] font-medium opacity-75">Gesamt</div>
               <div className="text-[40px] font-semibold leading-none tracking-[-0.04em] num">
-                {Math.min(7.4, (Math.max(0, since(13100)) / 1200) * 7.4).toFixed(1).replace(".", ",")}
+                {Math.min(7.4, (Math.max(0, since(10600)) / 1200) * 7.4).toFixed(1).replace(".", ",")}
                 <span className="text-[16px] opacity-55">/10</span>
               </div>
             </div>
@@ -240,7 +232,7 @@ export function DemoReel({ className }: { className?: string }) {
                 </div>
               ))}
               {TRACK.map((m, i) => {
-                const at = 13600 + i * 260;
+                const at = 11100 + i * 260;
                 return (
                   <span
                     key={i}
@@ -260,7 +252,7 @@ export function DemoReel({ className }: { className?: string }) {
           </div>
           <div className="mt-3 space-y-2.5">
             {BARS.map((b, i) => {
-              const at = 15200 + i * 220;
+              const at = 12700 + i * 220;
               return (
                 <div key={b.label}>
                   <div className="flex justify-between text-[12px]">

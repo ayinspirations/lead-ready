@@ -345,7 +345,8 @@ const GOAL: Record<Coverage, { label: string; tone: string }> = {
 
 function PrepReview({ t }: { t: Training }) {
   const pr = t.analysis?.preparation;
-  if (!t.prep && !pr && !t.reflection) return null;
+  const qa = t.reflectionQA ?? [];
+  if (!t.prep && !pr && !t.reflection && qa.length === 0) return null;
   return (
     <Panel className="mb-5">
       <H2>Vorbereitung und Zielerreichung</H2>
@@ -401,15 +402,24 @@ function PrepReview({ t }: { t: Training }) {
           )}
         </div>
       </div>
-      {t.reflection && (
-        <div className="mt-6 grid grid-cols-1 gap-4 border-t border-line pt-5 md:grid-cols-2 [&>*]:min-w-0">
-          <div>
-            <div className="mb-1 text-[13px] font-medium text-text-3">Deine Selbsteinschätzung</div>
+      {(qa.length > 0 || t.reflection) && (
+        <div className="mt-6 border-t border-line pt-5">
+          <div className="mb-3 text-[13px] font-medium text-text-3">Deine Reflexion</div>
+          {qa.length > 0 ? (
+            <dl className="space-y-3">
+              {qa.map((x, i) => (
+                <div key={i}>
+                  <dt className="text-[13px] text-text-3">{x.q}</dt>
+                  <dd className="mt-0.5 whitespace-pre-wrap text-[14px] leading-relaxed">{x.a}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
             <p className="whitespace-pre-wrap text-[14px] leading-relaxed">{t.reflection}</p>
-          </div>
+          )}
           {t.analysis?.reflection && (
-            <div>
-              <div className="mb-1 text-[13px] font-medium text-text-3">Abgleich mit dem Gesprächsverlauf</div>
+            <div className="mt-4 rounded-[var(--radius-md)] border border-lavender/25 bg-lavender/[0.07] p-4">
+              <div className="mb-1 text-[13px] font-medium text-lavender">Rückmeldung zu deiner Reflexion</div>
               <p className="text-[14px] leading-relaxed">{t.analysis.reflection}</p>
             </div>
           )}

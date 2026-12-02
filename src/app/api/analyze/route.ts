@@ -61,7 +61,7 @@ export async function POST(req: Request) {
   if (leaderTurns === 0) return NextResponse.json({ error: "Im Gespräch gibt es noch keine Aussage von dir." }, { status: 400 });
   const persona = typeof body.persona === "string" ? body.persona : c.persona;
   const prep = readPrep(body.prep);
-  const reflection = scrub(clip(body.reflection, 1500));
+  const reflection = scrub(clip(body.reflection, 5000));
   if (demo) return NextResponse.json(demoAnalysis(c, messages, prep, reflection));
   try {
     const out = await deepseek(

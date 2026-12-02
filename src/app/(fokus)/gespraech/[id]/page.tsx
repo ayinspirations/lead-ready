@@ -8,6 +8,7 @@ import { post, trainingPayload } from "@/components/api";
 import { nr } from "@/components/case-cards";
 import { useData } from "@/components/data";
 import { CaseBriefing, FiveSteps, PrepView } from "@/components/setup";
+import { type QA, ReflectionScreen, qaText } from "@/components/reflection";
 import { speak, stopSpeaking, useDictation } from "@/components/speech";
 import { Button, ErrorNote, Pill, Portrait, Skeleton, cx } from "@/components/ui";
 import { caseById, type Case } from "@/lib/cases";
@@ -31,7 +32,6 @@ export default function Gespraech() {
   const [coach, setCoach] = useState<Coach | null>(null);
   const [coachBusy, setCoachBusy] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
-  const [reflection, setReflection] = useState("");
   const [showBrief, setShowBrief] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [now, setNow] = useState(() => Date.now());
@@ -185,12 +185,19 @@ export default function Gespraech() {
       return;
     }
     setConfirmEnd(false);
+    setError(null);
+    // like an assessment: reflection questions first, then the analysis
+    await save({ ...t, phase: "reflexion" });
+  }
+
+  async function analyze(qa: QA[]) {
+    if (!t) return;
     setAnalyzing(true);
     setError(null);
-    const r = await post<Analysis>("/api/analyze", { ...trainingPayload(t, c!), reflection });
+    const r = await post<Analysis>("/api/analyze", { ...trainingPayload(t, c!), reflection: qaText(qa) });
     if (!r.ok) {
       setAnalyzing(false);
-      setError(r.status === 423 ? `Die KI-Zeit ist vorbei. Das Gespräch ist gespeichert; die Analyse kannst du ab ${clock(r.changesAt ?? null)} erstellen.` : r.error);
+      setError(r.status === 423 ? `Die KI-Zeit ist vorbei. Gespräch und Reflexion sind gespeichert; die Analyse kannst du ab ${clock(r.changesAt ?? null)} erstellen.` : r.error);
       return;
     }
     // The transcript is not stored: it stays only in this browser tab for the debrief and is then gone.
@@ -201,7 +208,9 @@ export default function Gespraech() {
       ...t,
       messages: [],
       status: "abgeschlossen",
-      reflection: reflection.trim() || null,
+      reflectionQA: qa,
+      reflection: null,
+      phase: null,
       analysis: r.data,
       overall: r.data.overall,
       completedAt: new Date().toISOString(),
@@ -215,6 +224,17 @@ export default function Gespraech() {
   const mmss = remaining !== null ? `${String(Math.floor(remaining / 60)).padStart(2, "0")}:${String(remaining % 60).padStart(2, "0")}` : null;
 
   if (analyzing) return <AnalyzingScreen name={firstName(e)} turns={leaderTurns} />;
+  if (t.phase === "reflexion")
+    return (
+      <>
+        <ReflectionScreen t={t} c={c} onSave={(qa) => save({ ...t, reflectionQA: qa })} onDone={analyze} />
+        {error && (
+          <div className="fixed inset-x-3 bottom-3 z-40 mx-auto max-w-[640px]">
+            <ErrorNote action={<Button size="sm" variant="secondary" onClick={() => analyze(t.reflectionQA ?? [])}>Erneut versuchen</Button>}>{error}</ErrorNote>
+          </div>
+        )}
+      </>
+    );
 
   return (
     <div className="fixed inset-x-0 top-0 flex gap-3 overflow-hidden p-0 md:p-3" style={{ height: vv ? vv.h : "100dvh", transform: vv?.top ? `translateY(${vv.top}px)` : undefined }}>
@@ -474,29 +494,13 @@ export default function Gespraech() {
                 ? "Du hast noch nichts gesagt. Das Gespräch wird verworfen."
                 : leaderTurns < 3
                   ? "Das Gespräch ist noch kurz. Die Analyse kann nur bewerten, was beobachtbar war."
-                  : "Danach erstellt LEAD deine Analyse mit Zielerreichung, Gesprächsspur, Kompetenzen und stärkeren Antworten."}
+                  : "Danach folgt eine kurze Reflexion wie im Assessment, anschließend deine Analyse mit Zielerreichung, Gesprächsspur, Kompetenzen und stärkeren Antworten."}
             </p>
-            {leaderTurns > 0 && (
-              <div className="mt-5">
-                <label htmlFor="reflection" className="mb-1 block text-[15px] font-medium">
-                  Deine Selbsteinschätzung <span className="font-normal text-text-3">(optional)</span>
-                </label>
-                <p className="mb-2 text-[13px] text-text-3">Wie lief es aus deiner Sicht? Hast du dein Ziel erreicht? Was würdest du anders machen?</p>
-                <textarea
-                  id="reflection"
-                  value={reflection}
-                  onChange={(ev) => setReflection(ev.target.value)}
-                  rows={4}
-                  maxLength={1500}
-                  className="w-full resize-y rounded-[var(--radius-md)] border border-line-strong bg-white/[0.04] p-3 text-[15px] leading-relaxed placeholder:text-text-3 focus:border-butter/60 focus:outline-none"
-                />
-              </div>
-            )}
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Button variant="secondary" onClick={() => setConfirmEnd(false)} autoFocus>
                 Weiter sprechen
               </Button>
-              <Button onClick={finish}>{leaderTurns === 0 ? "Verwerfen" : "Beenden und auswerten"}</Button>
+              <Button onClick={finish}>{leaderTurns === 0 ? "Verwerfen" : "Beenden und reflektieren"}</Button>
             </div>
           </div>
         </div>
