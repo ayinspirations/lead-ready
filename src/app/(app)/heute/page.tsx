@@ -61,7 +61,7 @@ export default function Heute() {
             level={next.level}
             action={
               <Link
-                href={`/fall/${next.case.id}#vorbereitung`}
+                href={`/fall/${next.case.id}`}
                 className="inline-flex h-12 items-center gap-2 rounded-full bg-butter px-6 font-medium text-butter-ink shadow-[0_10px_24px_-12px_rgba(255,215,110,0.7)] transition-[filter,transform] duration-150 hover:brightness-105 active:scale-[0.985]"
               >
                 Vorbereiten und starten <ArrowRight size={18} />
@@ -94,7 +94,7 @@ export default function Heute() {
                   {week.sessions}
                   <span className="text-[22px] font-medium opacity-60 sm:text-[26px]">/{profile.weeklyGoal}</span>
                 </div>
-                <div className="mt-2 truncate text-[14px] font-medium opacity-80">Trainings diese Woche</div>
+                <div className="mt-2 truncate text-[14px] font-medium opacity-80">Diese Woche</div>
                 <div className="text-[12px] opacity-70 num">{week.seconds === 0 ? "noch keine Zeit" : week.seconds < 60 ? "unter 1 Min. trainiert" : `${Math.round(week.seconds / 60)} Min. trainiert`}</div>
               </div>
             </Link>

@@ -52,20 +52,21 @@ export function Shell({ children }: { children: ReactNode }) {
         ))}
       </nav>
 
-      <main className="mx-auto w-full max-w-[1180px] px-4 pb-[calc(88px+env(safe-area-inset-bottom))] pt-5 sm:px-6 md:pb-14 md:pt-8 lg:px-10">{children}</main>
+      <main className="mx-auto w-full max-w-[1180px] px-4 pb-[calc(84px+env(safe-area-inset-bottom))] pt-5 sm:px-6 md:pb-14 md:pt-8 lg:px-10">{children}</main>
 
-      <nav aria-label="Hauptnavigation" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-panel-solid px-1.5 pt-1.5 pb-[max(6px,env(safe-area-inset-bottom))] md:hidden">
+      <nav aria-label="Hauptnavigation" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-[color-mix(in_srgb,var(--ground)_72%,transparent)] px-2 pb-[max(4px,env(safe-area-inset-bottom))] backdrop-blur-xl backdrop-saturate-150 md:hidden">
         {NAV.filter((n) => !n.desktopOnly).map(({ href, label, icon: Icon }) => (
           <Link
             key={href}
             href={href}
             aria-current={active(href) ? "page" : undefined}
             className={cx(
-              "flex flex-col items-center gap-0.5 rounded-[18px] py-2 text-[11px] font-medium transition-colors",
-              active(href) ? "bg-white/[0.1] text-text" : "text-text-3",
+              "relative flex flex-col items-center gap-0.5 pb-1 pt-2 text-[11px] font-medium transition-colors",
+              active(href) ? "text-text" : "text-text-3",
             )}
           >
-            <Icon size={20} strokeWidth={1.8} />
+            <span className={cx("absolute top-0 h-[2px] w-6 rounded-full transition-colors", active(href) ? "bg-butter" : "bg-transparent")} aria-hidden />
+            <Icon size={20} strokeWidth={active(href) ? 2.1 : 1.8} />
             {label}
           </Link>
         ))}

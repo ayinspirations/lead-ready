@@ -5,11 +5,13 @@ import type { CategoryId, CompetenceId, Level } from "./model";
 import { CASES_AB } from "./cases-ab";
 import { CASES_CD } from "./cases-cd";
 import { CASES_EF } from "./cases-ef";
+import { CASES_PILOT } from "./cases-pilot";
 
 export type Topic = {
   title: string;
-  text: string; // what the leader has noticed, in context
+  text: string; // what the leader has noticed, in context (paragraphs separated by a blank line)
   facts?: string[]; // concrete observations
+  after?: string; // paragraphs after the observations (blank-line separated)
 };
 
 export type Case = {
@@ -35,7 +37,9 @@ export type Case = {
 
 export type CaseInput = Omit<Case, "id">;
 
-export const CASES: Case[] = [...CASES_AB, ...CASES_CD, ...CASES_EF]
+const PILOT_NRS = new Set(CASES_PILOT.map((c) => c.nr));
+
+export const CASES: Case[] = [...CASES_AB, ...CASES_CD, ...CASES_EF].filter((c) => !PILOT_NRS.has(c.nr)).concat(CASES_PILOT)
   .sort((a, b) => a.nr - b.nr)
   .map((c) => ({ ...c, id: String(c.nr).padStart(2, "0") }));
 
@@ -47,7 +51,7 @@ export function briefingText(c: Case): string {
   return [
     `Anlass: ${c.occasion}`,
     `Hintergrund: ${c.background.join(" ")}`,
-    ...c.topics.map((t, i) => `Themenfeld ${i + 1} – ${t.title}: ${t.text}${t.facts?.length ? ` Beobachtungen: ${t.facts.map((f) => `(${f})`).join(" ")}` : ""}`),
+    ...c.topics.map((t, i) => `Themenfeld ${i + 1} – ${t.title}: ${t.text}${t.facts?.length ? ` Beobachtungen: ${t.facts.map((f) => `(${f})`).join(" ")}` : ""}${t.after ? ` ${t.after}` : ""}`),
     c.decided ? `Bereits entschieden: ${c.decided}` : "",
   ]
     .filter(Boolean)

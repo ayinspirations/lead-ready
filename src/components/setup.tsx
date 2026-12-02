@@ -142,17 +142,26 @@ export function CaseBriefing({ c, compact = false }: { c: Case; compact?: boolea
             <span className={cx("grid shrink-0 place-items-center rounded-full bg-white/[0.08] font-semibold num", compact ? "size-6 text-[12px]" : "mt-0.5 size-7 text-[13px]")}>{i + 1}</span>
             <div className="min-w-0">
               <div className={cx("font-medium", compact ? "text-[14px]" : "text-[16px]")}>{t.title}</div>
-              <p className={cx(p, "mt-1")}>{t.text}</p>
+              {t.text.split(/\n\s*\n/).map((para, k) => (
+                <p key={k} className={cx(p, k === 0 ? "mt-1" : "mt-3")}>
+                  {para}
+                </p>
+              ))}
               {t.facts && t.facts.length > 0 && (
-                <ul className={cx("mt-2 space-y-1.5", compact ? "text-[13px]" : "text-[15px]")}>
+                <ol className={cx("mt-3 space-y-3", compact ? "text-[13px]" : "text-[15px]")}>
                   {t.facts.map((f, k) => (
-                    <li key={k} className="flex gap-2.5 leading-relaxed text-text-2">
-                      <span className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-text-3" />
-                      {f}
+                    <li key={k} className="flex gap-3 leading-relaxed text-text-2">
+                      <span className="w-4 shrink-0 text-right text-text-3 num">{k + 1}.</span>
+                      <span className="min-w-0">{f}</span>
                     </li>
                   ))}
-                </ul>
+                </ol>
               )}
+              {t.after?.split(/\n\s*\n/).map((para, k) => (
+                <p key={k} className={cx(p, "mt-3")}>
+                  {para}
+                </p>
+              ))}
             </div>
           </li>
         ))}
