@@ -18,8 +18,17 @@ function message(err: { message: string; code?: string }): string {
   if (err.code === "user_already_exists" || m.includes("already registered")) return "Mit dieser E-Mail gibt es schon ein Konto. Melde dich an oder setze dein Passwort zurück.";
   if (err.code === "weak_password" || m.includes("password should")) return "Das Passwort ist zu schwach. Nimm mindestens 8 Zeichen.";
   if (m.includes("rate") || m.includes("seconds")) return "Zu viele Versuche in kurzer Zeit. Warte einen Moment und versuche es erneut.";
+  if (m.includes("sending") || m.includes("email") && m.includes("send")) return "Die Bestätigungs-E-Mail konnte nicht verschickt werden. Bitte melde dich mit Google an oder versuche es später erneut.";
   return "Das hat nicht geklappt. Bitte versuche es erneut.";
 }
+
+/** Rejects when Supabase does not answer in time (e.g. a confirmation e-mail that cannot be sent). */
+function withTimeout<T>(p: Promise<T>, ms = 15000): Promise<T> {
+  return Promise.race([p, new Promise<T>((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))]);
+}
+
+const TIMEOUT_MSG =
+  "Der Server antwortet nicht. Meist liegt das am E-Mail-Versand bei der Registrierung. Bitte versuche es später erneut oder melde dich mit Google an.";
 
 export function AuthForm({ initialError }: { initialError?: string | null }) {
   const router = useRouter();
@@ -38,9 +47,18 @@ export function AuthForm({ initialError }: { initialError?: string | null }) {
     setBusy(true);
     setError(null);
     setUnconfirmed(false);
+    try {
+      await run();
+    } catch {
+      setBusy(false);
+      setError(TIMEOUT_MSG);
+    }
+  }
+
+  async function run() {
     const auth = supabase().auth;
     if (view === "login") {
-      const { error } = await auth.signInWithPassword({ email, password });
+      const { error } = await withTimeout(auth.signInWithPassword({ email, password }));
       setBusy(false);
       if (error) {
         setUnconfirmed(error.code === "email_not_confirmed" || /not confirmed/i.test(error.message));
@@ -48,7 +66,7 @@ export function AuthForm({ initialError }: { initialError?: string | null }) {
       }
       router.replace("/heute");
     } else if (view === "register") {
-      const { data, error } = await auth.signUp({ email, password, options: { emailRedirectTo: callback("/start") } });
+      const { data, error } = await withTimeout(auth.signUp({ email, password, options: { emailRedirectTo: callback("/start") } }));
       setBusy(false);
       if (error) return setError(message(error));
       // Supabase returns a user without identities when the address is already registered
@@ -56,7 +74,7 @@ export function AuthForm({ initialError }: { initialError?: string | null }) {
       if (data.session) router.replace("/start");
       else setView("check-mail");
     } else if (view === "forgot") {
-      const { error } = await auth.resetPasswordForEmail(email, { redirectTo: callback("/passwort") });
+      const { error } = await withTimeout(auth.resetPasswordForEmail(email, { redirectTo: callback("/passwort") }));
       setBusy(false);
       if (error) return setError(message(error));
       setView("reset-sent");
