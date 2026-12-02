@@ -52,9 +52,9 @@ export function Shell({ children }: { children: ReactNode }) {
         ))}
       </nav>
 
-      <main className="mx-auto w-full max-w-[1180px] px-4 pb-32 pt-5 sm:px-6 md:pb-14 md:pt-8 lg:px-10">{children}</main>
+      <main className="mx-auto w-full max-w-[1180px] px-4 pb-[calc(88px+env(safe-area-inset-bottom))] pt-5 sm:px-6 md:pb-14 md:pt-8 lg:px-10">{children}</main>
 
-      <nav aria-label="Hauptnavigation" className="glass fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 grid grid-cols-5 rounded-[24px] px-1.5 py-1.5 md:hidden">
+      <nav aria-label="Hauptnavigation" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-panel-solid px-1.5 pt-1.5 pb-[max(6px,env(safe-area-inset-bottom))] md:hidden">
         {NAV.filter((n) => !n.desktopOnly).map(({ href, label, icon: Icon }) => (
           <Link
             key={href}

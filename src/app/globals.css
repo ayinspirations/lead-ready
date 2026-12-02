@@ -80,6 +80,7 @@
 
 html {
   color-scheme: dark;
+  overscroll-behavior-y: none;
   background: var(--ground);
   -webkit-text-size-adjust: 100%;
 }
