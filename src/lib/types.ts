@@ -75,7 +75,9 @@ export type Training = {
   seenAt?: string | null; // when the debrief was first opened
   notes?: string; // legacy preparation notes
   prep?: Preparation | null; // themes + goal written before the conversation
-  reflection?: string | null; // self-assessment written after the conversation
+  reflection?: string | null; // self-assessment written after the conversation (legacy, plain text)
+  reflectionQA?: { q: string; a: string }[] | null; // reflection phase: questions and answers
+  phase?: "reflexion" | null; // conversation ended, reflection phase in progress
   deadline?: string | null; // exam mode: conversation must end by
 };
 
@@ -90,6 +92,7 @@ export type Profile = {
   weeklyGoal: number;
   onboarded: boolean;
   seenCompetences?: Partial<Record<CompetenceId, number>>; // last acknowledged values (for highlight-until-seen)
+  aiConsent?: string | null; // when the user consented to the AI transfer (third country)
 };
 
 export const EMPTY_PROFILE: Profile = {

@@ -61,7 +61,7 @@ export function analysisSystemPrompt(): string {
     `- Wie gut war die Vorbereitung selbst: Waren die Themen vollständig und konkret, war das Ziel klar, realistisch und überprüfbar?`,
     `Die Vorbereitung fließt in die Bewertung ein, vor allem in Gesprächsstruktur, Lösungsorientierung und Verbindlichkeit, und in die Gesamtbewertung. Fehlt die Vorbereitung, bewerte das nüchtern.`,
     ``,
-    `SELBSTEINSCHÄTZUNG: Falls die Führungskraft nach dem Gespräch eine Selbsteinschätzung geschrieben hat, gib eine kurze Rückmeldung, wo sie mit dem beobachteten Verlauf übereinstimmt und wo nicht. Sonst null.`,
+    `REFLEXIONSPHASE: Wie im Assessment hat die Führungskraft nach dem Gespräch Rückfragen beantwortet (Befinden, verfolgtes Ziel und Begründung, Gelungenes, Rückfragen zu konkreten Stellen, was sie anders machen würde). Gib in "reflection" 2–3 Sätze Rückmeldung: Stimmt die Selbstwahrnehmung mit dem beobachteten Verlauf überein? Sind Ziel und Vorgehen schlüssig begründet? Ist die Reflexion realistisch und selbstkritisch? Eine realistische, gut begründete Reflexion darf die Gesamtbewertung leicht verbessern; deutliche Abweichungen zwischen Selbstbild und Verlauf sprich freundlich an. Ohne Antworten: null.`,
     ``,
     `REGELN:`,
     `- Bewerte nur beobachtbares Verhalten der Führungskraft in diesem Gespräch. Ist eine Kompetenz nicht beobachtbar, setze score auf null und begründe kurz.`,
@@ -76,7 +76,7 @@ export function analysisSystemPrompt(): string {
     ` "outcome": "1 Satz: wie das Gespräch ausging",`,
     ` "competences": [{"id": "<kompetenz-id>", "score": Zahl 1–10 oder null, "reason": "1–2 Sätze Begründung mit Bezug auf das Gespräch"}] (alle zehn, in der obigen Reihenfolge),`,
     ` "preparation": {"themes": [{"theme": "geplantes Thema der Führungskraft (kurz)", "status": "ja"|"teilweise"|"nein", "note": "1 Satz"}], "goal": {"status": "ja"|"teilweise"|"nein", "note": "1–2 Sätze"}, "caseTopics": [{"title": "Themenfeld aus der Unterlage", "status": "ja"|"teilweise"|"nein", "note": "1 Satz"}], "quality": "1–2 Sätze zur Qualität der Vorbereitung"},`,
-    ` "reflection": "1–2 Sätze zur Selbsteinschätzung" oder null,`,
+    ` "reflection": "2–3 Sätze zur Reflexion" oder null,`,
     ` "strengths": ["2–4 konkrete Stärken"],`,
     ` "improvements": ["2–4 konkrete Ansatzpunkte, als Antwort auf Fragen wie: Habe ich ausreichend nachgefragt? Zu schnell Lösungen vorgeschlagen? Konflikte vermieden? Erwartungen formuliert? Verbindlich abgeschlossen?"],`,
     ` "moments": [{"turn": Index F der Führungskraft-Aussage, "employeeSaid": "die Mitarbeiter-Aussage davor", "quote": "wörtliche Aussage der Führungskraft", "quality": "stark"|"ok"|"schwach", "positive": "was gut war", "improve": "was fehlte", "better": "eine mögliche stärkere Antwort in wörtlicher Rede", "learning": "Lernfeld in einem Satz"}] (2–4 Schlüsselmomente),`,
@@ -102,7 +102,7 @@ export function analysisUserPrompt(c: Case, personaId: string, messages: Message
     `GESPRÄCH:`,
     transcriptText(messages, e.name.split(" ")[0]),
     ``,
-    `SELBSTEINSCHÄTZUNG NACH DEM GESPRÄCH:`,
+    `REFLEXIONSPHASE (Fragen und Antworten):`,
     reflection || "(keine)",
   ]
     .filter((l) => l !== "")

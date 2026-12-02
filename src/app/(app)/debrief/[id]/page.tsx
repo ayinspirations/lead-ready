@@ -11,7 +11,7 @@ import { caseById } from "@/lib/cases";
 import { COMPETENCES, MODES, STEPS, competenceLabel, scoreBand } from "@/lib/model";
 import { castById, firstName, personaById } from "@/lib/people";
 import { caseState, recommendations } from "@/lib/progress";
-import type { Coverage, Moment, Training } from "@/lib/types";
+import type { Coverage, Message, Moment, Training } from "@/lib/types";
 
 const Q = { stark: { label: "wirksam", tone: "good" }, ok: { label: "teilweise wirksam", tone: "mid" }, schwach: { label: "wenig wirksam", tone: "bad" } } as const;
 
@@ -27,13 +27,25 @@ export default function Debrief() {
 
   const c = t ? (t.customCase ?? caseById(t.caseId)) : undefined;
   const a = t?.analysis;
+  const [transcript, setTranscript] = useState<Message[]>([]);
+  useEffect(() => {
+    if (!t) return;
+    let m: Message[] = t.messages ?? [];
+    if (!m.length) {
+      try {
+        m = JSON.parse(sessionStorage.getItem(`lead:transcript:${t.id}`) ?? "[]");
+      } catch {}
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the transcript lives only in this tab
+    setTranscript(m);
+  }, [t]);
   const leaderMsgs = useMemo(() => {
     if (!t) return [];
     const out: { idx: number; turn: number }[] = [];
     let k = 0;
-    t.messages.forEach((m, i) => m.role === "leader" && out.push({ idx: i, turn: k++ }));
+    transcript.forEach((m, i) => m.role === "leader" && out.push({ idx: i, turn: k++ }));
     return out;
-  }, [t]);
+  }, [t, transcript]);
 
   if (!ready) return <Skeleton className="h-[70vh]" />;
   if (!t || !c) return <ErrorNote action={<Link href="/heute" className="underline">Zu Heute</Link>}>Diese Analyse wurde nicht gefunden.</ErrorNote>;
@@ -174,6 +186,11 @@ export default function Debrief() {
         </Panel>
       </div>
 
+      {transcript.length === 0 ? (
+        <p className="mb-5 rounded-[var(--radius-lg)] border border-line px-5 py-4 text-[14px] text-text-2">
+          Der Gesprächsverlauf wird aus Datenschutzgründen nicht gespeichert. Er war nur direkt nach dem Gespräch sichtbar; die Analyse bleibt erhalten.
+        </p>
+      ) : (
       <details id="transcript" className="glass group mb-5 rounded-[var(--radius-xl)] p-5 sm:p-6">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
           <span className="flex items-center gap-2 text-[19px] font-semibold">
@@ -183,7 +200,7 @@ export default function Debrief() {
           <span className="hidden text-sm text-text-2 group-open:inline">Ausblenden</span>
         </summary>
         <ol className="mt-5 space-y-3">
-          {t.messages.map((m, i) => {
+          {transcript.map((m, i) => {
             const lm = leaderMsgs.find((x) => x.idx === i);
             const tp = lm ? a.track[lm.turn] : null;
             return (
@@ -207,7 +224,9 @@ export default function Debrief() {
             );
           })}
         </ol>
+        <p className="mt-4 text-[12px] text-text-3">Der Verlauf wird nicht gespeichert und verschwindet, wenn du diese Seite verlässt.</p>
       </details>
+      )}
 
       <Panel>
         <H2>Was du als Nächstes trainieren solltest</H2>
@@ -326,7 +345,8 @@ const GOAL: Record<Coverage, { label: string; tone: string }> = {
 
 function PrepReview({ t }: { t: Training }) {
   const pr = t.analysis?.preparation;
-  if (!t.prep && !pr && !t.reflection) return null;
+  const qa = t.reflectionQA ?? [];
+  if (!t.prep && !pr && !t.reflection && qa.length === 0) return null;
   return (
     <Panel className="mb-5">
       <H2>Vorbereitung und Zielerreichung</H2>
@@ -382,15 +402,24 @@ function PrepReview({ t }: { t: Training }) {
           )}
         </div>
       </div>
-      {t.reflection && (
-        <div className="mt-6 grid grid-cols-1 gap-4 border-t border-line pt-5 md:grid-cols-2 [&>*]:min-w-0">
-          <div>
-            <div className="mb-1 text-[13px] font-medium text-text-3">Deine Selbsteinschätzung</div>
+      {(qa.length > 0 || t.reflection) && (
+        <div className="mt-6 border-t border-line pt-5">
+          <div className="mb-3 text-[13px] font-medium text-text-3">Deine Reflexion</div>
+          {qa.length > 0 ? (
+            <dl className="space-y-3">
+              {qa.map((x, i) => (
+                <div key={i}>
+                  <dt className="text-[13px] text-text-3">{x.q}</dt>
+                  <dd className="mt-0.5 whitespace-pre-wrap text-[14px] leading-relaxed">{x.a}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
             <p className="whitespace-pre-wrap text-[14px] leading-relaxed">{t.reflection}</p>
-          </div>
+          )}
           {t.analysis?.reflection && (
-            <div>
-              <div className="mb-1 text-[13px] font-medium text-text-3">Abgleich mit dem Gesprächsverlauf</div>
+            <div className="mt-4 rounded-[var(--radius-md)] border border-lavender/25 bg-lavender/[0.07] p-4">
+              <div className="mb-1 text-[13px] font-medium text-lavender">Rückmeldung zu deiner Reflexion</div>
               <p className="text-[14px] leading-relaxed">{t.analysis.reflection}</p>
             </div>
           )}

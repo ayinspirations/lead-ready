@@ -3,7 +3,7 @@ import { castById } from "@/lib/people";
 import { deepseek, parseJson } from "@/lib/server/deepseek";
 import { classify } from "@/lib/server/demo";
 import { clip, guardAi } from "@/lib/server/guard";
-import { readCase, readMessages, readPrep } from "@/lib/server/input";
+import { readCase, readMessages, readPrep, scrub } from "@/lib/server/input";
 import { briefingText } from "@/lib/cases";
 import { coachSystemPrompt, transcriptText } from "@/lib/server/prompts";
 
@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   const c = readCase(body);
   if (!c) return NextResponse.json({ error: "Unbekannter Fall." }, { status: 400 });
   const messages = readMessages(body.messages);
-  const draft = clip(body.draft, 2000);
+  const draft = scrub(clip(body.draft, 2000));
   const prep = readPrep(body.prep);
   if (demo) {
     const done = new Set(messages.filter((m) => m.role === "leader").map((m) => classify(m.text)));

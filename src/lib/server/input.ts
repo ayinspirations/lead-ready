@@ -39,11 +39,20 @@ export function readCase(body: { caseId?: unknown; customCase?: Partial<Case> | 
   };
 }
 
+/** Removes contact data (e-mail, phone, IBAN, URLs) from free text before it reaches the AI provider. */
+export function scrub(text: string): string {
+  return text
+    .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[E-Mail]")
+    .replace(/\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){3,7}(?:\s?[A-Z0-9]{1,3})?\b/g, "[IBAN]")
+    .replace(/(?<![\w.,])(?:\+\d{1,3}|0)[\d\s/()-]{6,}\d(?![\d.,])/g, "[Telefon]")
+    .replace(/https?:\/\/\S+/g, "[Link]");
+}
+
 export function readMessages(m: unknown): Message[] {
   if (!Array.isArray(m)) return [];
   return m.slice(-60).map((x) => ({
     role: x?.role === "leader" ? "leader" : "employee",
-    text: clip(x?.text, 2000),
+    text: scrub(clip(x?.text, 2000)),
     at: clip(x?.at, 40),
   }));
 }
@@ -51,7 +60,7 @@ export function readMessages(m: unknown): Message[] {
 export function readPrep(p: unknown): Preparation | null {
   if (!p || typeof p !== "object") return null;
   const o = p as Record<string, unknown>;
-  const themes = clip(o.themes, 2000);
-  const goal = clip(o.goal, 1000);
+  const themes = scrub(clip(o.themes, 2000));
+  const goal = scrub(clip(o.goal, 1000));
   return themes || goal ? { themes, goal } : null;
 }

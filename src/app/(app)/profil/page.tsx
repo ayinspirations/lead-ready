@@ -1,5 +1,5 @@
 "use client";
-import { Download, LogOut, Trash2 } from "lucide-react";
+import { Download, KeyRound, LogOut, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAiStatus } from "@/components/ai-status";
@@ -130,8 +130,16 @@ export default function Profil() {
               </div>
             )}
             {status?.demo && <p className="mt-3 text-[14px] text-lavender">Demo-Modus: Es ist noch kein KI-Schlüssel hinterlegt.</p>}
+            {profile.aiConsent && (
+              <div className="mt-4 flex flex-wrap items-center gap-3 text-[13px] text-text-2">
+                <span>Einwilligung zur KI-Übermittlung erteilt am {new Date(profile.aiConsent).toLocaleDateString("de-DE")}.</span>
+                <button type="button" className="underline hover:text-text" onClick={() => save({ aiConsent: null })}>
+                  Widerrufen
+                </button>
+              </div>
+            )}
             <p className="mt-4 text-[13px] leading-relaxed text-text-3">
-              An die KI gehen nur der Fall und dein Gesprächstext. Bei Spracheingabe wird ausschließlich der erkannte Text verwendet; Stimme und Tonfall werden nicht ausgewertet.
+              An die KI gehen nur der Fall und dein Gesprächstext, ohne Name, E-Mail oder Konto-Kennung. Der Gesprächsverlauf wird nach der Auswertung gelöscht. Bei Spracheingabe wird ausschließlich der erkannte Text verwendet; Stimme und Tonfall werden nicht ausgewertet.
             </p>
           </Panel>
 
@@ -143,6 +151,11 @@ export default function Profil() {
                 <Download size={15} /> Daten herunterladen
               </Button>
               {storageMode === "supabase" && (
+                <Button variant="secondary" size="sm" onClick={() => router.push("/passwort")}>
+                  <KeyRound size={15} /> Passwort ändern
+                </Button>
+              )}
+              {storageMode === "supabase" && (
                 <Button variant="secondary" size="sm" onClick={async () => { await signOut(); router.replace("/"); }}>
                   <LogOut size={15} /> Abmelden
                 </Button>
@@ -151,6 +164,10 @@ export default function Profil() {
                 <Trash2 size={15} /> Alle Daten löschen
               </Button>
             </div>
+            <p className="mt-4 flex gap-4 text-[13px] text-text-3">
+              <a href="/datenschutz" className="underline hover:text-text">Datenschutzerklärung</a>
+              <a href="/impressum" className="underline hover:text-text">Impressum</a>
+            </p>
             {confirm && (
               <div className="mt-4 rounded-[var(--radius-md)] border border-danger/30 bg-danger/10 p-4" role="alert">
                 <p className="text-[14px]">Alle {trainings.length} Trainings, Analysen und dein Profil werden endgültig gelöscht.</p>

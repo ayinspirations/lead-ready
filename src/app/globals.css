@@ -158,6 +158,35 @@ a {
 .rise {
   animation: rise 360ms var(--ease-out) both;
 }
+@keyframes reel-in {
+  from {
+    transform: translateY(8px) scale(0.98);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.reel-in,
+.reel-in-right {
+  animation: reel-in 460ms var(--ease-out) both;
+  transform-origin: bottom left;
+}
+@keyframes reel-in-right {
+  from {
+    transform: translateX(18px) scale(0.98);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.reel-in-right {
+  animation-name: reel-in-right;
+  transform-origin: bottom right;
+}
 
 @keyframes pulse-dot {
   0%,
@@ -198,5 +227,14 @@ a {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* iOS zooms into fields with text below 16px: keep every field at 16px on touch devices */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
   }
 }

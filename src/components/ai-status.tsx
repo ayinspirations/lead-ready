@@ -50,14 +50,15 @@ export function AiStatusLine({ compact = false, short = false }: { compact?: boo
   if (!s) return <div className="h-5" aria-hidden />;
   const color = s.demo ? "var(--lavender)" : s.available ? "var(--mint)" : "var(--butter)";
   let text: string;
-  if (short) text = s.demo ? "Demo-Modus" : s.available ? (s.changesAt ? `KI bis ${clock(s.changesAt)}` : "KI verfügbar") : `KI-Pause bis ${clock(s.changesAt)}`;
+  const hhmm = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "");
+  if (short) text = s.demo ? "Demo-Modus" : s.available ? (s.changesAt ? `KI bis ${hhmm(s.changesAt)}` : "KI verfügbar") : `KI-Pause bis ${hhmm(s.changesAt)}`;
   else if (s.demo) text = "Demo-Modus · Gespräche ohne echte KI";
   else if (s.available) text = s.changesAt ? `KI-Gespräche verfügbar bis ${clock(s.changesAt)}` : "KI-Gespräche verfügbar";
   else text = `KI-Pause bis ${clock(s.changesAt)}${compact ? "" : " · Katalog, Analysen und Fortschritt bleiben offen"}`;
   return (
-    <p className="flex items-center gap-2 text-[13px] text-text-2" role="status">
-      <span className="inline-block size-2 shrink-0 rounded-full" style={{ background: color, boxShadow: `0 0 0 3px color-mix(in srgb, ${color} 22%, transparent)` }} />
-      <span className="truncate">{text}</span>
+    <p className="flex min-w-0 max-w-full items-start gap-2 text-[13px] leading-snug text-text-2" role="status">
+      <span className="mt-[0.35em] inline-block size-2 shrink-0 rounded-full" style={{ background: color, boxShadow: `0 0 0 3px color-mix(in srgb, ${color} 22%, transparent)` }} />
+      <span className={compact || short ? "min-w-0 truncate" : "min-w-0"}>{text}</span>
     </p>
   );
 }

@@ -31,41 +31,45 @@ export function Shell({ children }: { children: ReactNode }) {
   const active = (href: string) => path === href || path.startsWith(href + "/") || (href === "/katalog" && path.startsWith("/fall"));
   return (
     <div className="min-h-dvh md:pl-[88px]">
-      <nav aria-label="Hauptnavigation" className="glass fixed inset-y-3 left-3 z-30 hidden w-[68px] flex-col items-center gap-2 rounded-[24px] py-4 md:flex">
-        <Link href="/heute" className="mb-4" aria-label="LEAD – Heute">
-          <Logo />
+      <nav
+        aria-label="Hauptnavigation"
+        className="group/nav glass fixed inset-y-3 left-3 z-30 hidden w-[68px] flex-col gap-2 overflow-hidden rounded-[24px] px-3 py-4 transition-[width,box-shadow] duration-200 ease-[var(--ease-out)] hover:w-[232px] hover:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)] focus-within:w-[232px] md:flex"
+      >
+        <Link href="/heute" className="mb-4 flex h-11 items-center gap-3 px-1" aria-label="LEAD – Heute">
+          <span className="shrink-0"><Logo /></span>
+          <span className="whitespace-nowrap text-[15px] font-semibold tracking-[0.04em] opacity-0 transition-opacity duration-150 group-hover/nav:opacity-100 group-focus-within/nav:opacity-100">LEAD</span>
         </Link>
         {NAV.map(({ href, label, icon: Icon }) => (
           <Link
             key={href}
             href={href}
-            aria-label={label}
             aria-current={active(href) ? "page" : undefined}
-            title={label}
             className={cx(
-              "group relative grid size-11 place-items-center rounded-2xl transition-colors duration-150",
+              "flex h-11 items-center gap-3 rounded-2xl px-3 transition-colors duration-150",
               active(href) ? "bg-white/[0.1] text-text" : "text-text-3 hover:bg-white/[0.06] hover:text-text",
             )}
           >
-            <Icon size={20} strokeWidth={1.8} />
+            <Icon size={20} strokeWidth={1.8} className="shrink-0" />
+            <span className="whitespace-nowrap text-[14px] font-medium opacity-0 transition-opacity duration-150 group-hover/nav:opacity-100 group-focus-within/nav:opacity-100">{label}</span>
           </Link>
         ))}
       </nav>
 
-      <main className="mx-auto w-full max-w-[1180px] px-4 pb-[calc(88px+env(safe-area-inset-bottom))] pt-5 sm:px-6 md:pb-14 md:pt-8 lg:px-10">{children}</main>
+      <main className="mx-auto w-full max-w-[1180px] px-4 pb-[calc(84px+env(safe-area-inset-bottom))] pt-5 sm:px-6 md:pb-14 md:pt-8 lg:px-10">{children}</main>
 
-      <nav aria-label="Hauptnavigation" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-panel-solid px-1.5 pt-1.5 pb-[max(6px,env(safe-area-inset-bottom))] md:hidden">
+      <nav aria-label="Hauptnavigation" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-[color-mix(in_srgb,var(--ground)_72%,transparent)] px-2 pb-[max(4px,env(safe-area-inset-bottom))] backdrop-blur-xl backdrop-saturate-150 md:hidden">
         {NAV.filter((n) => !n.desktopOnly).map(({ href, label, icon: Icon }) => (
           <Link
             key={href}
             href={href}
             aria-current={active(href) ? "page" : undefined}
             className={cx(
-              "flex flex-col items-center gap-0.5 rounded-[18px] py-2 text-[11px] font-medium transition-colors",
-              active(href) ? "bg-white/[0.1] text-text" : "text-text-3",
+              "relative flex flex-col items-center gap-0.5 pb-1 pt-2 text-[11px] font-medium transition-colors",
+              active(href) ? "text-text" : "text-text-3",
             )}
           >
-            <Icon size={20} strokeWidth={1.8} />
+            <span className={cx("absolute top-0 h-[2px] w-6 rounded-full transition-colors", active(href) ? "bg-butter" : "bg-transparent")} aria-hidden />
+            <Icon size={20} strokeWidth={active(href) ? 2.1 : 1.8} />
             {label}
           </Link>
         ))}
