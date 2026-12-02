@@ -2,10 +2,15 @@
 // Every case is a briefing document: occasion, background on the employee, topic fields with
 // observed facts, fixed conditions. There is no model solution: the user sets their own goal.
 import type { CategoryId, CompetenceId, Level } from "./model";
-import { CASES_AB } from "./cases-ab";
-import { CASES_CD } from "./cases-cd";
-import { CASES_EF } from "./cases-ef";
+import { CASES_A } from "./cases-a";
+import { CASES_B } from "./cases-b";
+import { CASES_C } from "./cases-c";
+import { CASES_D } from "./cases-d";
+import { CASES_E } from "./cases-e";
+import { CASES_F } from "./cases-f";
 import { CASES_PILOT } from "./cases-pilot";
+import { EXTRA_1, type CaseExtra } from "./cases-more-1";
+import { EXTRA_2 } from "./cases-more-2";
 
 export type Topic = {
   title: string;
@@ -37,9 +42,22 @@ export type Case = {
 
 export type CaseInput = Omit<Case, "id">;
 
-const PILOT_NRS = new Set(CASES_PILOT.map((c) => c.nr));
+const EXTRA: Record<number, CaseExtra> = { ...EXTRA_1, ...EXTRA_2 };
 
-export const CASES: Case[] = [...CASES_AB, ...CASES_CD, ...CASES_EF].filter((c) => !PILOT_NRS.has(c.nr)).concat(CASES_PILOT)
+/** Merge the additional context into a case: more background, more observations, a closing paragraph. */
+function withExtra(c: CaseInput): CaseInput {
+  const x = EXTRA[c.nr];
+  if (!x) return c;
+  const topics = c.topics.map((t, i) => ({
+    ...t,
+    facts: i === 0 && x.facts ? [...(t.facts ?? []), ...x.facts] : t.facts,
+    after: i === c.topics.length - 1 && x.after ? [t.after, x.after].filter(Boolean).join("\n\n") : t.after,
+  }));
+  return { ...c, background: [...c.background, ...(x.background ?? [])], topics };
+}
+
+export const CASES: Case[] = [...CASES_A, ...CASES_B, ...CASES_C, ...CASES_D, ...CASES_E, ...CASES_F, ...CASES_PILOT]
+  .map(withExtra)
   .sort((a, b) => a.nr - b.nr)
   .map((c) => ({ ...c, id: String(c.nr).padStart(2, "0") }));
 
