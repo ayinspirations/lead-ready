@@ -5,7 +5,7 @@ export const LEGAL = {
   city: "71229 Leonberg",
   country: "Deutschland",
   // Required by § 5 DDG: an address for fast electronic contact. Fill in before going live.
-  email: "",
+  email: "akan.yueksel@gmail.com",
   updated: "Dezember 2026",
   database: {
     provider: "Supabase Inc.",

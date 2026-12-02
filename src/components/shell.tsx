@@ -31,23 +31,26 @@ export function Shell({ children }: { children: ReactNode }) {
   const active = (href: string) => path === href || path.startsWith(href + "/") || (href === "/katalog" && path.startsWith("/fall"));
   return (
     <div className="min-h-dvh md:pl-[88px]">
-      <nav aria-label="Hauptnavigation" className="glass fixed inset-y-3 left-3 z-30 hidden w-[68px] flex-col items-center gap-2 rounded-[24px] py-4 md:flex">
-        <Link href="/heute" className="mb-4" aria-label="LEAD – Heute">
-          <Logo />
+      <nav
+        aria-label="Hauptnavigation"
+        className="group/nav glass fixed inset-y-3 left-3 z-30 hidden w-[68px] flex-col gap-2 overflow-hidden rounded-[24px] px-3 py-4 transition-[width,box-shadow] duration-200 ease-[var(--ease-out)] hover:w-[232px] hover:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)] focus-within:w-[232px] md:flex"
+      >
+        <Link href="/heute" className="mb-4 flex h-11 items-center gap-3 px-1" aria-label="LEAD – Heute">
+          <span className="shrink-0"><Logo /></span>
+          <span className="whitespace-nowrap text-[15px] font-semibold tracking-[0.04em] opacity-0 transition-opacity duration-150 group-hover/nav:opacity-100 group-focus-within/nav:opacity-100">LEAD</span>
         </Link>
         {NAV.map(({ href, label, icon: Icon }) => (
           <Link
             key={href}
             href={href}
-            aria-label={label}
             aria-current={active(href) ? "page" : undefined}
-            title={label}
             className={cx(
-              "group relative grid size-11 place-items-center rounded-2xl transition-colors duration-150",
+              "flex h-11 items-center gap-3 rounded-2xl px-3 transition-colors duration-150",
               active(href) ? "bg-white/[0.1] text-text" : "text-text-3 hover:bg-white/[0.06] hover:text-text",
             )}
           >
-            <Icon size={20} strokeWidth={1.8} />
+            <Icon size={20} strokeWidth={1.8} className="shrink-0" />
+            <span className="whitespace-nowrap text-[14px] font-medium opacity-0 transition-opacity duration-150 group-hover/nav:opacity-100 group-focus-within/nav:opacity-100">{label}</span>
           </Link>
         ))}
       </nav>
