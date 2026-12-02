@@ -158,6 +158,20 @@ a {
 .rise {
   animation: rise 360ms var(--ease-out) both;
 }
+@keyframes reel-in {
+  from {
+    transform: translateY(8px) scale(0.98);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.reel-in {
+  animation: reel-in 420ms var(--ease-out) both;
+  transform-origin: bottom left;
+}
 
 @keyframes pulse-dot {
   0%,

@@ -1,34 +1,16 @@
 "use client";
 import { ArrowRight } from "lucide-react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/shell";
-import { Spur } from "@/components/spur";
 import { AuthForm } from "@/components/auth-form";
-import { Button, Pill, Portrait } from "@/components/ui";
-import { caseById } from "@/lib/cases";
-import { castById } from "@/lib/people";
+import { DemoReel } from "@/components/demo-reel";
+import { Button } from "@/components/ui";
 import { supabase, supabaseEnabled } from "@/lib/supabase";
-import type { TrackPoint } from "@/lib/types";
-
-// Illustrative recording shown on the welcome screen (example data, labelled as such).
-const EXAMPLE: TrackPoint[] = [
-  { turn: 0, step: 1, quality: "ok", openness: 2 },
-  { turn: 1, step: 2, quality: "stark", openness: 4 },
-  { turn: 2, step: 0, quality: "schwach", openness: 3 },
-  { turn: 3, step: 3, quality: "stark", openness: 6 },
-  { turn: 4, step: 2, quality: "stark", openness: 7 },
-  { turn: 5, step: 4, quality: "ok", openness: 6 },
-  { turn: 6, step: 5, quality: "stark", openness: 8 },
-];
 
 export default function Welcome() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const c = caseById("05")!;
-  const e = castById(c.employee);
 
   useEffect(() => {
     // a failed or expired email link lands here with error parameters (query or hash)
@@ -85,36 +67,8 @@ export default function Welcome() {
         </nav>
       </div>
 
-      <div className="rise relative" style={{ animationDelay: "120ms" }} aria-label="Beispiel eines Trainings">
-        <div className="glass overflow-hidden rounded-[var(--radius-xl)]">
-          <div className="relative h-[240px] sm:h-[300px]">
-            <Image src={e.photo} alt="" fill priority sizes="(min-width: 1024px) 520px, 100vw" className="object-cover object-[50%_30%]" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#151311] via-[#151311]/40 to-transparent" />
-            <div className="absolute left-4 top-4 flex gap-2">
-              <Pill overlay>Nr. {String(c.nr).padStart(2, "0")}</Pill>
-              <Pill overlay>Beispiel</Pill>
-            </div>
-            <div className="absolute inset-x-5 bottom-4">
-              <div className="flex items-center gap-3">
-                <Portrait person={e} size={36} />
-                <div className="text-sm">
-                  <div className="font-medium">{e.name}</div>
-                  <div className="text-text-2">{e.role}</div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="space-y-5 p-5 sm:p-6">
-            <p className="rounded-[18px] rounded-tl-md border border-[var(--violet-line)] bg-violet px-4 py-3 text-[15px] leading-relaxed">„{c.opener}“</p>
-            <div>
-              <div className="mb-3 flex items-center justify-between text-sm">
-                <span className="font-medium">Gesprächsspur</span>
-                <span className="text-text-3">Beispiel</span>
-              </div>
-              <Spur track={EXAMPLE} />
-            </div>
-          </div>
-        </div>
+      <div className="rise" style={{ animationDelay: "120ms" }}>
+        <DemoReel />
       </div>
     </main>
   );

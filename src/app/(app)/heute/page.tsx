@@ -5,6 +5,7 @@ import { useState } from "react";
 import { AiStatusLine } from "@/components/ai-status";
 import { CaseRow, categoryLabel, nr } from "@/components/case-cards";
 import { useData } from "@/components/data";
+import { DemoReel } from "@/components/demo-reel";
 import { Spur } from "@/components/spur";
 import { AvatarStack, ErrorNote, H2, LevelPill, Panel, Pill, ScoreValue, Skeleton } from "@/components/ui";
 import { CASES, caseById, type Case } from "@/lib/cases";
@@ -55,6 +56,10 @@ export default function Heute() {
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5 [&>*]:min-w-0">
         {next && <NextCard c={next.case} reason={next.reason} level={next.level} motivation={motivation} />}
+        {done.length === 0 ? (
+          <DemoReel className="col-span-2 lg:row-span-2" />
+        ) : (
+          <>
 
         <Link href="/katalog" className="flex min-h-[150px] flex-col rounded-[var(--radius-xl)] bg-lavender p-4 text-lavender-ink transition-[filter] hover:brightness-105 sm:min-h-[176px] sm:p-5">
           <AvatarStack ids={CASES.slice(0, 3).map((c) => c.employee)} size={28} />
@@ -104,6 +109,9 @@ export default function Heute() {
             <div className="text-[12px] text-text-3">{done.length ? <>Bestleistung <ScoreValue value={bestScore(trainings)} /> / 10</> : "Starte heute deine Serie"}</div>
           </div>
         </Link>
+
+          </>
+        )}
 
         <Panel className="col-span-2 p-5 lg:col-span-4">
           <H2 action={last ? <Link href={`/debrief/${last.id}`} className="text-sm text-text-2 hover:text-text">Debrief öffnen</Link> : null}>Letztes Gespräch</H2>

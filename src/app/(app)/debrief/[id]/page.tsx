@@ -45,7 +45,7 @@ export default function Debrief() {
     let k = 0;
     transcript.forEach((m, i) => m.role === "leader" && out.push({ idx: i, turn: k++ }));
     return out;
-  }, [transcript]);
+  }, [t, transcript]);
 
   if (!ready) return <Skeleton className="h-[70vh]" />;
   if (!t || !c) return <ErrorNote action={<Link href="/heute" className="underline">Zu Heute</Link>}>Diese Analyse wurde nicht gefunden.</ErrorNote>;
