@@ -1,5 +1,5 @@
 "use client";
-import { Download, LogOut, Trash2 } from "lucide-react";
+import { Download, KeyRound, LogOut, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAiStatus } from "@/components/ai-status";
@@ -142,6 +142,11 @@ export default function Profil() {
               <Button variant="secondary" size="sm" onClick={exportData}>
                 <Download size={15} /> Daten herunterladen
               </Button>
+              {storageMode === "supabase" && (
+                <Button variant="secondary" size="sm" onClick={() => router.push("/passwort")}>
+                  <KeyRound size={15} /> Passwort ändern
+                </Button>
+              )}
               {storageMode === "supabase" && (
                 <Button variant="secondary" size="sm" onClick={async () => { await signOut(); router.replace("/"); }}>
                   <LogOut size={15} /> Abmelden

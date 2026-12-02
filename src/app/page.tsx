@@ -1,11 +1,12 @@
 "use client";
-import { ArrowRight, Mail } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/shell";
 import { Spur } from "@/components/spur";
-import { Button, ErrorNote, Pill, Portrait } from "@/components/ui";
+import { AuthForm } from "@/components/auth-form";
+import { Button, Pill, Portrait } from "@/components/ui";
 import { caseById } from "@/lib/cases";
 import { castById } from "@/lib/people";
 import { supabase, supabaseEnabled } from "@/lib/supabase";
@@ -25,10 +26,7 @@ const EXAMPLE: TrackPoint[] = [
 export default function Welcome() {
   const router = useRouter();
   const [email, setEmail] = useState("");
-  const [sent, setSent] = useState(false);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [code, setCode] = useState("");
   const c = caseById("05")!;
   const e = castById(c.employee);
 
@@ -40,7 +38,7 @@ export default function Welcome() {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- show the result of the email link once
       setError(
         code === "otp_expired" || code === "access_denied" || code === "link"
-          ? "Der Anmeldelink war abgelaufen oder wurde schon verwendet. Fordere unten einen neuen an – oder gib den Code aus der E-Mail ein."
+          ? "Der Link war abgelaufen oder wurde schon verwendet. Melde dich mit E-Mail und Passwort an – oder fordere unter „Passwort vergessen?“ einen neuen Link an."
           : "Die Anmeldung hat nicht geklappt. Bitte versuche es erneut.",
       );
       history.replaceState(null, "", "/");
@@ -50,26 +48,6 @@ export default function Welcome() {
       .auth.getUser()
       .then(({ data }) => data.user && router.replace("/heute"));
   }, [router]);
-
-  async function signIn(ev?: React.FormEvent | React.MouseEvent) {
-    ev?.preventDefault();
-    setBusy(true);
-    setError(null);
-    const { error } = await supabase().auth.signInWithOtp({ email, options: { emailRedirectTo: `${location.origin}/auth/callback` } });
-    setBusy(false);
-    if (error) setError(/rate|seconds/i.test(error.message) ? "Es wurde gerade erst eine E-Mail gesendet. Warte kurz und versuche es dann erneut." : "Die E-Mail konnte nicht gesendet werden. Prüfe die Adresse und versuche es erneut.");
-    else setSent(true);
-  }
-
-  async function verifyCode(ev: React.FormEvent) {
-    ev.preventDefault();
-    setBusy(true);
-    setError(null);
-    const { error } = await supabase().auth.verifyOtp({ email, token: code.trim(), type: "email" });
-    setBusy(false);
-    if (error) setError("Der Code stimmt nicht oder ist abgelaufen. Prüfe ihn oder fordere eine neue E-Mail an.");
-    else router.replace("/heute");
-  }
 
   return (
     <main className="mx-auto grid min-h-dvh w-full max-w-[1180px] items-center gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:px-10">
@@ -88,65 +66,7 @@ export default function Welcome() {
 
         <div className="mt-9 max-w-[440px]">
           {supabaseEnabled ? (
-            sent ? (
-              <div className="solid rounded-[var(--radius-lg)] p-5" role="status">
-                <p className="font-medium">Prüfe dein Postfach.</p>
-                <p className="mt-1 text-sm text-text-2">
-                  Wir haben dir eine E-Mail an {email} geschickt. Tippe auf den Link – am besten auf diesem Gerät – oder gib den Code aus der E-Mail hier ein.
-                </p>
-                <form onSubmit={verifyCode} className="mt-4 flex gap-2">
-                  <label htmlFor="otp" className="sr-only">
-                    Code aus der E-Mail
-                  </label>
-                  <input
-                    id="otp"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    value={code}
-                    onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 10))}
-                    placeholder="Code"
-                    className="h-11 w-full min-w-0 flex-1 rounded-full border border-line-strong bg-white/[0.05] px-4 text-[17px] tracking-[0.2em] num placeholder:tracking-normal placeholder:text-text-3 focus:border-butter/60 focus:outline-none"
-                  />
-                  <Button type="submit" loading={busy} disabled={code.length < 6}>
-                    Anmelden
-                  </Button>
-                </form>
-                {error && <div className="mt-3"><ErrorNote>{error}</ErrorNote></div>}
-                <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
-                  <button type="button" className="text-text-2 underline hover:text-text" onClick={signIn}>
-                    Neue E-Mail senden
-                  </button>
-                  <button type="button" className="text-text-2 underline hover:text-text" onClick={() => { setSent(false); setCode(""); setError(null); }}>
-                    Andere E-Mail-Adresse
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={signIn} className="flex flex-col gap-3">
-                <label htmlFor="email" className="text-sm text-text-2">
-                  Mit deiner E-Mail anmelden oder registrieren
-                </label>
-                <div className="flex flex-col gap-3 sm:flex-row">
-                  <div className="relative flex-1">
-                    <Mail size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-text-3" />
-                    <input
-                      id="email"
-                      type="email"
-                      required
-                      autoComplete="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="name@beispiel.de"
-                      className="h-12 w-full rounded-full border border-line-strong bg-white/[0.05] pl-11 pr-4 text-[15px] placeholder:text-text-3 focus:border-butter/60 focus:outline-none"
-                    />
-                  </div>
-                  <Button type="submit" size="lg" className="h-12" loading={busy}>
-                    Anmelden
-                  </Button>
-                </div>
-                {error && <ErrorNote>{error}</ErrorNote>}
-              </form>
-            )
+            <AuthForm initialError={error} key={error ?? "auth"} />
           ) : (
             <div className="flex flex-col gap-3">
               <Button size="lg" className="h-13 w-full sm:w-auto" onClick={() => router.push("/heute")}>
