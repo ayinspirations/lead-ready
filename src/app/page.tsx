@@ -28,24 +28,47 @@ export default function Welcome() {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [code, setCode] = useState("");
   const c = caseById("05")!;
   const e = castById(c.employee);
 
   useEffect(() => {
+    // a failed or expired email link lands here with error parameters (query or hash)
+    const params = new URLSearchParams(location.search + "&" + location.hash.replace(/^#/, ""));
+    const code = params.get("error_code") ?? params.get("error");
+    if (code) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- show the result of the email link once
+      setError(
+        code === "otp_expired" || code === "access_denied" || code === "link"
+          ? "Der Anmeldelink war abgelaufen oder wurde schon verwendet. Fordere unten einen neuen an – oder gib den Code aus der E-Mail ein."
+          : "Die Anmeldung hat nicht geklappt. Bitte versuche es erneut.",
+      );
+      history.replaceState(null, "", "/");
+    }
     if (!supabaseEnabled) return;
     supabase()
       .auth.getUser()
       .then(({ data }) => data.user && router.replace("/heute"));
   }, [router]);
 
-  async function signIn(ev: React.FormEvent) {
-    ev.preventDefault();
+  async function signIn(ev?: React.FormEvent | React.MouseEvent) {
+    ev?.preventDefault();
     setBusy(true);
     setError(null);
     const { error } = await supabase().auth.signInWithOtp({ email, options: { emailRedirectTo: `${location.origin}/auth/callback` } });
     setBusy(false);
-    if (error) setError("Der Anmeldelink konnte nicht gesendet werden. Prüfe die E-Mail-Adresse und versuche es erneut.");
+    if (error) setError(/rate|seconds/i.test(error.message) ? "Es wurde gerade erst eine E-Mail gesendet. Warte kurz und versuche es dann erneut." : "Die E-Mail konnte nicht gesendet werden. Prüfe die Adresse und versuche es erneut.");
     else setSent(true);
+  }
+
+  async function verifyCode(ev: React.FormEvent) {
+    ev.preventDefault();
+    setBusy(true);
+    setError(null);
+    const { error } = await supabase().auth.verifyOtp({ email, token: code.trim(), type: "email" });
+    setBusy(false);
+    if (error) setError("Der Code stimmt nicht oder ist abgelaufen. Prüfe ihn oder fordere eine neue E-Mail an.");
+    else router.replace("/heute");
   }
 
   return (
@@ -68,7 +91,35 @@ export default function Welcome() {
             sent ? (
               <div className="solid rounded-[var(--radius-lg)] p-5" role="status">
                 <p className="font-medium">Prüfe dein Postfach.</p>
-                <p className="mt-1 text-sm text-text-2">Wir haben dir einen Anmeldelink an {email} geschickt.</p>
+                <p className="mt-1 text-sm text-text-2">
+                  Wir haben dir eine E-Mail an {email} geschickt. Tippe auf den Link – am besten auf diesem Gerät – oder gib den Code aus der E-Mail hier ein.
+                </p>
+                <form onSubmit={verifyCode} className="mt-4 flex gap-2">
+                  <label htmlFor="otp" className="sr-only">
+                    Code aus der E-Mail
+                  </label>
+                  <input
+                    id="otp"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                    placeholder="Code"
+                    className="h-11 w-full min-w-0 flex-1 rounded-full border border-line-strong bg-white/[0.05] px-4 text-[17px] tracking-[0.2em] num placeholder:tracking-normal placeholder:text-text-3 focus:border-butter/60 focus:outline-none"
+                  />
+                  <Button type="submit" loading={busy} disabled={code.length < 6}>
+                    Anmelden
+                  </Button>
+                </form>
+                {error && <div className="mt-3"><ErrorNote>{error}</ErrorNote></div>}
+                <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+                  <button type="button" className="text-text-2 underline hover:text-text" onClick={signIn}>
+                    Neue E-Mail senden
+                  </button>
+                  <button type="button" className="text-text-2 underline hover:text-text" onClick={() => { setSent(false); setCode(""); setError(null); }}>
+                    Andere E-Mail-Adresse
+                  </button>
+                </div>
               </div>
             ) : (
               <form onSubmit={signIn} className="flex flex-col gap-3">
@@ -90,7 +141,7 @@ export default function Welcome() {
                     />
                   </div>
                   <Button type="submit" size="lg" className="h-12" loading={busy}>
-                    Link senden
+                    Anmelden
                   </Button>
                 </div>
                 {error && <ErrorNote>{error}</ErrorNote>}
